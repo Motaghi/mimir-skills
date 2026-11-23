@@ -80,10 +80,11 @@ that decision.
 Lane declaration. The run declares single-lane or multi-lane at kickoff. The
 moment a second lane opens, at kickoff or later, load the
 `parallel-run-control-plane` skill from this repository and post the change on the
-run channel. Any run whose output reaches an end user, a store page, or a public
-post loads `run-close-pack` with the project's profile once the last feature
-lane has a verdict. A single lane with an outer watch does not load the control
-plane.
+run channel.
+Load `run-close-pack` only when the run releases something to users: a published
+build, package, store page or public post, and only once the last feature lane
+has a verdict. Other runs do not load it. A single lane with an outer watch does
+not load the control plane.
 
 ## Roles and authority
 
@@ -153,17 +154,20 @@ and a red suite on the shared tree blocks every other session's gate.
 6. dev #1 builds against the frozen suite and returns the diff and evidence
    without committing. A behavior change is a spec change and goes back to the
    owner.
-7. dev #2 reviews the diff in its independent context. Findings return to dev #1
-   through the PM.
+7. dev #2 reviews the diff in its independent context, except on a light-path
+   task named in the build log, where QA's pass in step 9 is the review. Findings
+   return to dev #1 through the PM.
 8. On every diff the PM runs the assertion-diff check, which rejects any change
    to the frozen suite outside the driver, and the criterion-tag check, which
    requires every criterion ID to be tagged on at least one test that ran. Tags
    and outcomes come from the test run, never from source: delete the manifest
-   path first, run the suite with the run-manifest reporter, treat a failing
-   test-runner exit code as a failed gate whatever the manifest says, and pass
-   every manifest to the tag check. A criterion is defined wherever a spec line
-   starts with its ID, including amendment sections. The format and the checks
-   are specified in `references/acceptance-checks.md`.
+   path first, run the suite with the run-manifest reporter, on the real run
+   treat a failing test-runner exit code as a failed gate whatever the manifest
+   says, and pass every manifest to the tag check. Which lines define a
+   criterion, and how an amendment replaces an earlier definition, is set once in
+   `references/acceptance-checks.md`; the spec readiness check and the
+   criterion-tag check both use it. The format and the checks are specified in
+   `references/acceptance-checks.md`.
 9. QA performs an independent pass against intent and criteria. Reproducible
    defects return to dev #1 unless a higher-priority terminal rule requires an
    immediate stop.
@@ -239,11 +243,19 @@ shows that a test can fail. Write QA prompts in neutral wording: ask for inputs
 that produce incorrect results or crashes, and for cases the suite would still
 pass under a broken implementation. Do not frame the work as attacking anything.
 
-Review must be independent. The PM runs dev #2 and QA as their own passes and
-disregards any reviewer an implementer spawned for itself.
+Review must be independent. The PM runs dev #2 and QA as their own passes, or
+QA alone on a light-path task named in the build log, and disregards any
+reviewer an implementer spawned for itself.
 
 Scale the ceremony to risk. Stakes high or low is the main lever and is named in
-the build log. Within a build, drop to dev #1 plus QA on small mechanical tasks.
+the build log. Stakes decide the team, not the number of tasks. On a stakes-high
+build every task that changes behaviour runs the full team. The light path,
+dev #1 plus QA, is allowed on either stakes level for a task that the build log
+names as mechanical with a one-line reason, such as a rename or a moved file
+that nothing refers to by path, or a typo fix in a file no agent loads. An edit
+to text an agent loads or follows (a SKILL.md, AGENTS.md, a prompt, or a
+reference or profile a skill loads) or to README text is never mechanical: it
+changes behaviour.
 
 Line and branch coverage is printed in the build report as information only. It
 never decides the gate. Do not install a measuring tool or edit project
@@ -264,6 +276,8 @@ Before a commit, the PM verifies:
   criteria listed in the build report exempt from the tag check;
 - every other required authorized lint, type, build, and runtime check passed;
 - dev #2 and QA completed independent reviews with no unresolved real defect;
+  for a light-path task named in the build log, QA's independent review alone
+  meets this item;
 - repository invariants changed only where the task allowed;
 - the diff is scoped and the working tree contains no reviewer-authored changes;
 - the commit method and task-state writes are authorized by project instructions.

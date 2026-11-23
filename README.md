@@ -114,7 +114,7 @@ The other skills (changelog-drafter, refine-pattern, commit-and-push-gate, no-mi
 ### Prerequisites outside this repository
 
 - **no-mistakes** is a skill for Kun Chen's separate `no-mistakes` command-line tool (kunchenguid/no-mistakes). Install and configure that tool first, following its own documentation. If the `no-mistakes` command is missing, that is an installation problem, and the skill cannot help. If the command is installed but a run misbehaves, `no-mistakes doctor` reports what is wrong with the configuration.
-- **build-team** relies on acceptance checks that you implement yourself: a spec readiness check, a stub-fail check, an assertion-diff check, a criterion-tag check and a run-manifest reporter for your test runner. [acceptance-checks.md](skills/build-team/references/acceptance-checks.md) specifies each as a contract. Without them build-team can still run as a team, but the frozen-suite gate has nothing to enforce it.
+- **build-team** relies on acceptance checks that you implement yourself: a spec readiness check, a stub-fail check, an assertion-diff check, a criterion-tag check and a run-manifest reporter for your test runner. [acceptance-checks.md](skills/build-team/references/acceptance-checks.md) specifies each as a contract. Without them build-team can still run as a team, but the frozen-suite gate is unverified and the build report must say so.
 - Several skills use a test runner, git and a shell. `changelog-drafter` needs Python 3.
 
 ### Skills that act only when attached
