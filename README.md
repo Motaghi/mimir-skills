@@ -1,62 +1,88 @@
 # mimir-skills
 
-Twenty-five skills for coding agents, in plain `SKILL.md` folders. They come from the working setup behind the mimir orchestrator repository, cleaned of everything specific to that setup. Some are original. Some are forks of other people's MIT-licensed skills with changes we found useful, and each of those names its upstream author and pins the upstream commit in [CREDITS.md](CREDITS.md).
+Twenty-five skills for coding agents, in plain `SKILL.md` folders. They come from the working setup behind the mimir orchestrator repository, cleaned of everything specific to that setup; the table says how much each was used there. Some are original. Some are forks of other people's MIT-licensed skills with changes we found useful, and each of those names its upstream author and pins the upstream commit in [CREDITS.md](CREDITS.md).
 
 Each skill is a folder under `skills/` with a `SKILL.md` (frontmatter with `name` and `description`, then the method) and, where needed, `references/` files that the skill points to. Copy the folders you want into whatever skills directory your agent reads.
 
 Several skills mention an orchestrator. That is the main agent or session that reads a request, picks the work and attaches skills to tasks. If you run a single agent, read "the orchestrator" as that agent. Five skills read a project profile (commit-and-push-gate, parallel-run-control-plane, session-handoff, run-close-pack, morning-brief). Each looks for `<skill-name>.profile.md` in your project root, for example `run-close-pack.profile.md`, and asks where it is if the file is missing. The skill's `profiles/example.md` lists every field for a fictional project: copy it to your project root under the required name and fill it in.
 
+## Start here
+
+- [build-team](skills/build-team)
+- [deepreview](skills/deepreview)
+- [deeperreview](skills/deeperreview)
+- [deepestreview](skills/deepestreview)
+- [improve-loop](skills/improve-loop)
+
+These five had at least three direct calls in the window above.
+
+## Quickstart
+
+### Claude Code
+
+Copy the skill folders you want into `.claude/skills/` in your project, or into `~/.claude/skills/` to use them in every project. Then invoke one by name, for example `/deepreview`.
+
+Keep the repository's `LICENSE` and `CREDITS.md` with the copies, as "Installing" below explains.
+
+### Codex
+
+Copy the skill folders you want into `.agents/skills/` in your project, or into `~/.agents/skills/` to use them in every project. Then invoke one by name, for example `$deepreview`.
+
+Keep the repository's `LICENSE` and `CREDITS.md` with the copies, as "Installing" below explains.
+
 ## The skills
 
 ### Original skills
 
-| Skill | What it does |
-|---|---|
-| [changelog-drafter](skills/changelog-drafter) | Drafts a Keep-a-Changelog entry from the git log and proposes a version bump. |
-| [refine-pattern](skills/refine-pattern) | Tightens a plan so counted fan-out and cross-task references are exact. |
-| [deepreview](skills/deepreview) | Two-stage critical review with four independent reviewers and two adjudicators. |
-| [deeperreview](skills/deeperreview) | The same review at a larger panel size. |
-| [deepestreview](skills/deepestreview) | The same review at the largest panel size. |
-| [improve-loop](skills/improve-loop) | Improves an artifact in rounds until an independent panel puts it at the bar. |
-| [build-team](skills/build-team) | Runs a build with a PM, an isolated test author, two developers and independent QA. Borrows report fields from pstack and credits it. |
+| Skill | What it does | Use in the source setup |
+|---|---|---|
+| [changelog-drafter](skills/changelog-drafter) | Drafts a Keep-a-Changelog entry from the git log and proposes a version bump. | no direct calls recorded |
+| [refine-pattern](skills/refine-pattern) | Tightens a plan so counted fan-out and cross-task references are exact. | no direct calls recorded |
+| [deepreview](skills/deepreview) | Two-stage critical review with four independent reviewers and two adjudicators. | used directly, 3 calls |
+| [deeperreview](skills/deeperreview) | The same review at a larger panel size. | used directly, 18 calls |
+| [deepestreview](skills/deepestreview) | The same review at the largest panel size. | used directly, 9 calls |
+| [improve-loop](skills/improve-loop) | Improves an artifact in rounds until an independent panel puts it at the bar. | used directly, 8 calls |
+| [build-team](skills/build-team) | Runs a build with a PM, an isolated test author, two developers and independent QA. Borrows report fields from pstack and credits it. | used directly, 28 calls |
+
+Use in the source setup counts direct Skill-tool calls in one Claude Code setup over the 60 days up to 19 November 2026. Counts are for that setup's own copies, which these files were generalised from, and they measure use, not results. Loads by another skill and attachments by an agent were not counted. no-mistakes wraps a separate upstream command-line tool, so a call count for the skill says nothing about that tool; it is not counted. Codex sessions were not counted, because their logs list every installed skill and cannot separate use from availability.
 
 ### Originals that read a project profile
 
-| Skill | What it does |
-|---|---|
-| [commit-and-push-gate](skills/commit-and-push-gate) | Builds a commit from the session's own changes and gates what may be committed. |
-| [parallel-run-control-plane](skills/parallel-run-control-plane) | Rules for a build that runs two or more lanes at once. |
-| [session-handoff](skills/session-handoff) | Writes a structured handoff so a session can be cleared and resumed. |
-| [run-close-pack](skills/run-close-pack) | Closes a run whose output reaches users: freeze, decisive suite, public pack. Borrows report fields from pstack and credits it. |
-| [morning-brief](skills/morning-brief) | Finds the latest daily brief and surfaces the action items first. |
+| Skill | What it does | Use in the source setup |
+|---|---|---|
+| [commit-and-push-gate](skills/commit-and-push-gate) | Builds a commit from the session's own changes and gates what may be committed. | no direct calls recorded |
+| [parallel-run-control-plane](skills/parallel-run-control-plane) | Rules for a build that runs two or more lanes at once. | loaded by build-team, not counted |
+| [session-handoff](skills/session-handoff) | Writes a structured handoff so a session can be cleared and resumed. | used directly, 1 call |
+| [run-close-pack](skills/run-close-pack) | Closes a run whose output reaches users: freeze, decisive suite, public pack. Borrows report fields from pstack and credits it. | loaded by build-team, not counted |
+| [morning-brief](skills/morning-brief) | Finds the latest daily brief and surfaces the action items first. | no direct calls recorded |
 
 ### Forks with our changes
 
-| Skill | What it does |
-|---|---|
-| [typescript-discipline](skills/typescript-discipline) | Numbered TypeScript type-design rules with a report form. |
-| [engineering-principles](skills/engineering-principles) | One file per engineering principle, each with numbered checks. |
-| [prototype](skills/prototype) | Throwaway prototypes that answer one logic or look-and-feel question. |
-| [proof-map](skills/proof-map) | A standing document on how to launch, drive and prove an app, plus upkeep. |
-| [explain-how](skills/explain-how) | Read-only walkthroughs of a subsystem and what to know before changing it. |
-| [merge-intent-resolution](skills/merge-intent-resolution) | Resolves a conflict in progress by recovering what each side meant. |
-| [internal-technical-writing](skills/internal-technical-writing) | Sentence and structure rules for runbooks, READMEs and PR text, with a cold-read test. |
+| Skill | What it does | Use in the source setup |
+|---|---|---|
+| [typescript-discipline](skills/typescript-discipline) | Numbered TypeScript type-design rules with a report form. | no direct calls recorded |
+| [engineering-principles](skills/engineering-principles) | One file per engineering principle, each with numbered checks. | attached by a review agent, not counted |
+| [prototype](skills/prototype) | Throwaway prototypes that answer one logic or look-and-feel question. | no direct calls recorded |
+| [proof-map](skills/proof-map) | A standing document on how to launch, drive and prove an app, plus upkeep. | no direct calls recorded |
+| [explain-how](skills/explain-how) | Read-only walkthroughs of a subsystem and what to know before changing it. | no direct calls recorded |
+| [merge-intent-resolution](skills/merge-intent-resolution) | Resolves a conflict in progress by recovering what each side meant. | used directly, 2 calls |
+| [internal-technical-writing](skills/internal-technical-writing) | Sentence and structure rules for runbooks, READMEs and PR text, with a cold-read test. | no direct calls recorded |
 
 ### Forks generalised from a private setup
 
-| Skill | What it does |
-|---|---|
-| [blast-radius](skills/blast-radius) | Finds what a change could break outside its diff and proves it with one check. |
-| [agent-instruction-audit](skills/agent-instruction-audit) | Read-only audit of agent instructions and repeated mistakes. |
-| [architecture-alternatives](skills/architecture-alternatives) | Compares two or three structurally different designs, then challenges the pick. |
-| [root-cause-diagnosis](skills/root-cause-diagnosis) | Read-only root-cause loop for bugs and regressions. |
-| [wayfinder](skills/wayfinder) | Charts a goal too big for one session as a live map of decision tickets. Tickets mode needs the task-tracker operations listed in Vocabulary. |
+| Skill | What it does | Use in the source setup |
+|---|---|---|
+| [blast-radius](skills/blast-radius) | Finds what a change could break outside its diff and proves it with one check. | attached by a review agent, not counted |
+| [agent-instruction-audit](skills/agent-instruction-audit) | Read-only audit of agent instructions and repeated mistakes. | no direct calls recorded |
+| [architecture-alternatives](skills/architecture-alternatives) | Compares two or three structurally different designs, then challenges the pick. | used directly, 1 call |
+| [root-cause-diagnosis](skills/root-cause-diagnosis) | Read-only root-cause loop for bugs and regressions. | used directly, 2 calls |
+| [wayfinder](skills/wayfinder) | Charts a goal too big for one session as a live map of decision tickets. Tickets mode needs the task-tracker operations listed in Vocabulary. | no direct calls recorded |
 
 ### Re-fork of a current upstream
 
-| Skill | What it does |
-|---|---|
-| [no-mistakes](skills/no-mistakes) | The no-mistakes push gate from Kun Chen's project, with a short local contract added. |
+| Skill | What it does | Use in the source setup |
+|---|---|---|
+| [no-mistakes](skills/no-mistakes) | The no-mistakes push gate from Kun Chen's project, with a short local contract added. | upstream tool, not counted |
 
 ## Vocabulary
 
@@ -86,30 +112,35 @@ Skills here name what they need in capability words instead of tool names, so th
 
 Copy whole skill folders into your agent's skills directory, so each folder keeps its `references/` and any upstream notice files. Keep the repository's [LICENSE](LICENSE) (MIT, covers the originals and our changes) and [CREDITS.md](CREDITS.md) with the copies, for example in the directory above the folders, because the forks are MIT-licensed work by other authors and their notices have to travel with them.
 
-Some skills load or name others. If you install a skill, add the companions in this table:
+Some skills load or name others. A required companion is installed with the skill; a related skill is optional.
 
-| Skill | Also install |
-|---|---|
-| build-team | parallel-run-control-plane, run-close-pack (it loads both when a run has two lanes or reaches users) |
-| run-close-pack | parallel-run-control-plane, build-team (its usual caller) |
-| parallel-run-control-plane | run-close-pack |
-| blast-radius | root-cause-diagnosis, deepreview, deeperreview, deepestreview, engineering-principles, no-mistakes |
-| wayfinder | root-cause-diagnosis, prototype, build-team, explain-how, engineering-principles, parallel-run-control-plane, session-handoff, morning-brief, refine-pattern |
-| architecture-alternatives | prototype, explain-how, root-cause-diagnosis, engineering-principles, build-team, deepreview, deeperreview, deepestreview |
-| agent-instruction-audit | engineering-principles, typescript-discipline, root-cause-diagnosis, commit-and-push-gate, no-mistakes, session-handoff |
-| root-cause-diagnosis | blast-radius, build-team, engineering-principles, explain-how |
-| engineering-principles | root-cause-diagnosis, build-team, prototype, no-mistakes |
-| typescript-discipline | engineering-principles, root-cause-diagnosis, build-team |
-| prototype | explain-how, engineering-principles, architecture-alternatives, build-team |
-| proof-map | engineering-principles, typescript-discipline, root-cause-diagnosis, build-team, no-mistakes |
-| explain-how | root-cause-diagnosis |
-| merge-intent-resolution | commit-and-push-gate, no-mistakes, root-cause-diagnosis |
-| internal-technical-writing | changelog-drafter, commit-and-push-gate, no-mistakes, blast-radius, run-close-pack |
-| improve-loop | deepreview |
-| deepreview, deeperreview, deepestreview | each other (they are three sizes of one review) |
-| morning-brief | commit-and-push-gate |
-
-The other skills (changelog-drafter, refine-pattern, commit-and-push-gate, no-mistakes, session-handoff) name no companion.
+| Skill | Required companions | Related skills |
+|---|---|---|
+| agent-instruction-audit | none | commit-and-push-gate, engineering-principles, no-mistakes, root-cause-diagnosis, session-handoff, typescript-discipline |
+| architecture-alternatives | none | build-team, deeperreview, deepestreview, deepreview, engineering-principles, explain-how, prototype, root-cause-diagnosis |
+| blast-radius | none | deeperreview, deepestreview, deepreview, engineering-principles, no-mistakes, root-cause-diagnosis |
+| build-team | parallel-run-control-plane, run-close-pack | none |
+| changelog-drafter | none | none |
+| commit-and-push-gate | none | none |
+| deeperreview | none | deepestreview, deepreview |
+| deepestreview | none | deeperreview, deepreview |
+| deepreview | none | deeperreview, deepestreview |
+| engineering-principles | none | build-team, no-mistakes, prototype, root-cause-diagnosis |
+| explain-how | none | root-cause-diagnosis |
+| improve-loop | none | deepreview |
+| internal-technical-writing | none | blast-radius, changelog-drafter, commit-and-push-gate, no-mistakes, run-close-pack |
+| merge-intent-resolution | none | commit-and-push-gate, no-mistakes, root-cause-diagnosis |
+| morning-brief | commit-and-push-gate | none |
+| no-mistakes | none | none |
+| parallel-run-control-plane | none | run-close-pack |
+| proof-map | none | build-team, engineering-principles, no-mistakes, root-cause-diagnosis, typescript-discipline |
+| prototype | none | architecture-alternatives, build-team, engineering-principles, explain-how |
+| refine-pattern | none | none |
+| root-cause-diagnosis | none | blast-radius, build-team, engineering-principles, explain-how |
+| run-close-pack | parallel-run-control-plane | build-team |
+| session-handoff | none | none |
+| typescript-discipline | none | build-team, engineering-principles, root-cause-diagnosis |
+| wayfinder | engineering-principles, prototype, root-cause-diagnosis | build-team, explain-how, morning-brief, parallel-run-control-plane, refine-pattern, session-handoff |
 
 ### Prerequisites outside this repository
 
