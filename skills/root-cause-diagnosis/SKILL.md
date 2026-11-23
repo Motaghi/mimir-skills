@@ -1,7 +1,7 @@
 ---
 name: root-cause-diagnosis
 description: >-
-  Read-only root-cause loop, the default for bugs, test failures and regressions, including symptoms of the orchestration setup itself. Also on an explicit "diagnose", after two fixes on one premise failed the same gate, or to find the same mistake elsewhere once fixed. Not for UI speed, deployment platform flows, session post-mortems, security audits or diff review.
+  Read-only root-cause loop, the default for bugs, test failures and regressions, including symptoms of the orchestration setup itself. Also on an explicit "diagnose", after two fixes on one premise failed the same gate, or to find the same mistake elsewhere once fixed. Not for UI (user interface) speed, deployment platform flows, session post-mortems, security audits or diff review.
 ---
 
 # root-cause-diagnosis
@@ -151,7 +151,7 @@ A request in any area below gets a one-line decline that names the owner. This p
 
 - Plain bugs and test failures where the project names a different default debugging method, unless one of the three requests above applies: that method.
 - Post-mortems of an agent session, and "why did this session behave that way": the session-diagnosis tooling of the framework in use.
-- Deployment platform startup, CDN caching, deployments and web performance metrics: that platform's own tooling.
+- Deployment platform startup, CDN (content delivery network) caching, deployments and web performance metrics: that platform's own tooling.
 - Failures inside an agent framework's app, and speed problems that are purely about the UI: that framework's troubleshooting guide and a UI performance review.
 - Writing the regression test and test-first workflow: the project's test-first skill and build-team.
 - Security audits and vulnerability hunts: a security review. The closing search covers any class of bug and is not a security scan.

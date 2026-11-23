@@ -48,7 +48,7 @@ A wrong entry is superseded by a later entry that points back to it. No past ent
 Never approve an early docs merge to save minutes. The release archive is whichever file the store consumes, not the source snapshot. Ceilings derive from measured step durations, not habit. The full classified list is saved, never summarised into the record.
 
 ## Checks
-`<skill-dir>/scripts/close-record-lint.sh`, `<skill-dir>/scripts/artifact-shape-check.sh`, tests under `<skill-dir>/scripts/tests/run.sh`; `red-set-reconcile.sh` lives in the parallel-run-control-plane skill's `scripts/` (`<control-plane-dir>`). `<skill-dir>` and `<control-plane-dir>` are the folders that hold each skill's `SKILL.md`, resolved to absolute paths from where the skills are installed; run the helpers by those absolute paths. POSIX shell, no provider or host calls.
+`<skill-dir>/scripts/close-record-lint.sh`, `<skill-dir>/scripts/artifact-shape-check.sh`, tests under `<skill-dir>/scripts/tests/run.sh`; `red-set-reconcile.sh` lives in the parallel-run-control-plane skill's `scripts/` (`<control-plane-dir>`). `<skill-dir>` and `<control-plane-dir>` are the folders that hold each skill's `SKILL.md`, resolved to absolute paths from where the skills are installed; run the helpers by those absolute paths. POSIX (Portable Operating System Interface) shell, no provider or host calls.
 
 ## Why these rules
 Replaying the build by hand through a static file server finds defects that automated suites miss. Two-gate lifts with observed evidence catch drafts and mislabelled archives before they ship. Passing the close sha and the bundle hash into pack assembly makes the pack repeatable.

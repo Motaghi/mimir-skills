@@ -1,9 +1,9 @@
 ---
 name: build-team
 description: >-
-  Run a significant development build with a PM, an isolated test author who
+  Run a significant development build with a PM (project manager), an isolated test author who
   freezes an acceptance suite from signed spec examples, two senior developer
-  roles, and independent QA. Use for milestones, implementation plans, feature
+  roles, and independent QA (quality assurance). Use for milestones, implementation plans, feature
   sets, pair-review requests, and work where independent review matters. Adapts
   to the live agent capabilities of the current host without assuming provider
   or model names.
@@ -51,7 +51,7 @@ routing policy. Determine whether the session can:
 - run the project's authorized checks and source-control workflow.
 
 Use the live schemas. Hosts expose different agent tools, and extensions can
-change any host's capabilities. In the vocabulary of this repository's README
+change any host's capabilities. In the vocabulary of this repository's README (read-me file)
 the run needs `subagent-orchestration`, `filesystem`, `git-read`, `shell` and
 `user-decision`.
 
@@ -159,7 +159,7 @@ and a red suite on the shared tree blocks every other session's gate.
    return to dev #1 through the PM.
 8. On every diff the PM runs the assertion-diff check, which rejects any change
    to the frozen suite outside the driver, and the criterion-tag check, which
-   requires every criterion ID to be tagged on at least one test that ran. Tags
+   requires every criterion ID (identifier) to be tagged on at least one test that ran. Tags
    and outcomes come from the test run, never from source: delete the manifest
    path first, run the suite with the run-manifest reporter, on the real run
    treat a failing test-runner exit code as a failed gate whatever the manifest
@@ -232,8 +232,8 @@ fields; do not dump full runtime state into every coordinator context.
 
 The kickoff authorizes the routine loop. Send a start with a bounded output, then
 only a material blocker, reviewable artifact, verdict, accepted behavior or
-requested scheduled report. Omit routine ACKs, repeated identities and unchanged
-ETAs. Liveness belongs in the monitor; it is not a progress event.
+requested scheduled report. Omit routine ACKs (acknowledgements), repeated identities and unchanged
+ETAs (estimated times of arrival). Liveness belongs in the monitor; it is not a progress event.
 
 ## Test and review discipline
 
@@ -253,7 +253,7 @@ build every task that changes behaviour runs the full team. The light path,
 dev #1 plus QA, is allowed on either stakes level for a task that the build log
 names as mechanical with a one-line reason, such as a rename or a moved file
 that nothing refers to by path, or a typo fix in a file no agent loads. An edit
-to text an agent loads or follows (a SKILL.md, AGENTS.md, a prompt, or a
+to text an agent loads or follows (a `SKILL.md`, `AGENTS.md`, a prompt, or a
 reference or profile a skill loads) or to README text is never mechanical: it
 changes behaviour.
 
@@ -310,11 +310,11 @@ no past entry is edited. Write them in the build log only when the project
 authorizes that write; no new file, script or ledger is added. The fields record
 the trail and do not replace the PM gate. They match the run-close-pack fields.
 
-## Pull requests and CI
+## Pull requests and CI (continuous integration)
 
 When project rules require pull requests, dev #1 leaves the working diff, dev #2
 and QA review through their independent contexts, and the PM alone performs the
-authorized commit, PR, or merge actions. CI adds evidence but does not replace
+authorized commit, PR (pull request), or merge actions. CI adds evidence but does not replace
 the two independent reviewer contexts.
 
 ## Provenance

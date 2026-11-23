@@ -42,7 +42,7 @@ Each field may be empty. Do not invent content to fill quotas. An honest empty l
 
 ### Step 2: Render
 
-If the profile names a renderer command, pipe the five fields to it as JSON on standard input and take the markdown from standard output. Malformed JSON or a non-zero exit means: show the error to the user and do not write a partial file.
+If the profile names a renderer command, pipe the five fields to it as JSON (JavaScript Object Notation) on standard input and take the markdown from standard output. Malformed JSON or a non-zero exit means: show the error to the user and do not write a partial file.
 
 Without a renderer, produce exactly this layout (an empty list renders as `- (none)`):
 
@@ -95,7 +95,7 @@ Print the resume prompt in chat for the user to copy:
 >
 > `"Resume from <path of the note relative to the notes root> and proceed from the pending tasks. If the handoff names an execution plan or other authoritative source, reread it before building any focus or task list; the handoff is a pointer, not the source of truth."`
 
-Keep the prompt free of URLs, so clipboard tools do not rewrite the `.md` file name.
+Keep the prompt free of URLs (web addresses), so clipboard tools do not rewrite the `.md` file name.
 
 The "reread the authoritative source" clause exists because a resumed session sees only the pasted prompt and its standing instructions, not the earlier transcript. If a plan drove the session, a task list built from the handoff alone can drop the plan's real criteria. When Step 1 finds that a plan or other source drove the session, name it explicitly in `current_state`.
 

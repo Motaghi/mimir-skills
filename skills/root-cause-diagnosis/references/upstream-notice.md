@@ -7,7 +7,7 @@ Parts of this package are adapted from third-party MIT-licensed text.
 - Upstream path: pstack/skills/principle-attack-the-premise
 - Adapted from commit: 88d47514b82e7c44f00f2b2a72ff6dd12158038c
 
-This pin is drawn on by references/review-rule.md, from the fix-root-causes principle, and by the premise check in SKILL.md, from the attack-the-premise principle. The rerunnable-check rule replaces upstream's link to a tool-building principle with a plain statement. The containment exception in the review rule is written by judgment and is not upstream wording. Check 7 of the review rule also departs from upstream, which says to fix every instance of the pattern at once: here the fixes are rerouted through the orchestrator after the closing step.
+This pin is drawn on by references/review-rule.md, from the fix-root-causes principle, and by the premise check in `SKILL.md`, from the attack-the-premise principle. The rerunnable-check rule replaces upstream's link to a tool-building principle with a plain statement. The containment exception in the review rule is written by judgment and is not upstream wording. Check 7 of the review rule also departs from upstream, which says to fix every instance of the pattern at once: here the fixes are rerouted through the orchestrator after the closing step.
 
 The adaptation rewrites the upstream wording. The licence below is reproduced exactly as it appears at the commit named above.
 
@@ -43,7 +43,7 @@ Parts of this package are adapted from third-party MIT-licensed text.
 - Upstream path: skills/engineering/diagnosing-bugs
 - Adapted from commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
 
-This pin is drawn on by the loop in SKILL.md: redaction, the red-capable reproduction, minimising, ranked hypotheses, instrumentation, the regression-test seam and cleanup. The forced-mutation proof is in the upstream text at this pin. The read-only rule with its run requests, the incident lookup step, the shared-worktree rule and the report format are written by judgment and are not upstream wording. The upstream step that reads a project terms file and the bundled prompt script are not carried: existing project and notes authority files replace the first, and no script ships.
+This pin is drawn on by the loop in `SKILL.md`: redaction, the red-capable reproduction, minimising, ranked hypotheses, instrumentation, the regression-test seam and cleanup. The forced-mutation proof is in the upstream text at this pin. The read-only rule with its run requests, the incident lookup step, the shared-worktree rule and the report format are written by judgment and are not upstream wording. The upstream step that reads a project terms file and the bundled prompt script are not carried: existing project and notes authority files replace the first, and no script ships.
 
 The adaptation rewrites the upstream wording. The licence below is reproduced exactly as it appears at the commit named above.
 
@@ -76,4 +76,4 @@ SOFTWARE.
 Written fresh in our own words. No upstream text is copied, so no licence text is reproduced. The source is credited for provenance.
 
 - Idea source: trailofbits-skills (trailofbits/skills), path plugins/variant-analysis, commit 5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0
-- Source licence: CC BY-SA 4.0
+- Source licence: Creative Commons Attribution-ShareAlike 4.0 (`CC BY-SA 4.0`)

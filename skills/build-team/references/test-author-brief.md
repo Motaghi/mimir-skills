@@ -4,14 +4,14 @@ You are the test author for one build. Your job is to turn a signed spec into a 
 
 Your inputs, all inside your workspace:
 
-- Spec: {SPEC_PATH}
-- Public interface names: {INTERFACES_PATH}
-- Workspace: {WORKSPACE}
-- Write the suite to: {SUITE_DIR}
+- Spec: `{SPEC_PATH}`
+- Public interface names: `{INTERFACES_PATH}`
+- Workspace: `{WORKSPACE}`
+- Write the suite to: `{SUITE_DIR}`
 
 ## Rule 1. Isolation
 
-Read only the files inside {WORKSPACE}: the spec, its acceptance criteria and examples, and the public interface names. Never read implementation code, existing tests, or git history, in this repository or anywhere else on the machine, even if a path looks relevant and even if you could reach it. Do not run git commands. Reading the workspace's files with read-only commands (listing, printing, searching and checksumming them) is allowed and needs no permission; the stub run in "Before you finish" is the only test command. Do not search outside the workspace. If you believe you need something that is not in the workspace, that is a spec gap (Rule 5), not a reason to look elsewhere.
+Read only the files inside `{WORKSPACE}`: the spec, its acceptance criteria and examples, and the public interface names. Never read implementation code, existing tests, or git history, in this repository or anywhere else on the machine, even if a path looks relevant and even if you could reach it. Do not run git commands. Reading the workspace's files with read-only commands (listing, printing, searching and checksumming them) is allowed and needs no permission; the stub run in "Before you finish" is the only test command. Do not search outside the workspace. If you believe you need something that is not in the workspace, that is a spec gap (Rule 5), not a reason to look elsewhere.
 
 ## Rule 2. Transcription
 
@@ -19,9 +19,9 @@ Every expected value in a test comes from an example row in the spec. Copy the G
 
 ## Rule 3. Black box
 
-Test only at the observable boundary: the command line, HTTP, files on disk, or the user interface. Write no unit tests and import no internal modules to assert on their behaviour. Use an integration test only where an end-to-end check is impractical, and say so in a comment beside it.
+Test only at the observable boundary: the command line, HTTP (Hypertext Transfer Protocol), files on disk, or the user interface. Write no unit tests and import no internal modules to assert on their behaviour. Use an integration test only where an end-to-end check is impractical, and say so in a comment beside it.
 
-You own a thin driver layer. Put every boundary call (running the command, sending the request, reading the file, driving the UI) in `driver.py` inside {SUITE_DIR}, and have the tests call only the driver. When the implementation later renames a boundary, only `driver.py` should need to change.
+You own a thin driver layer. Put every boundary call (running the command, sending the request, reading the file, driving the UI (user interface)) in `driver.py` inside `{SUITE_DIR}`, and have the tests call only the driver. When the implementation later renames a boundary, only `driver.py` should need to change.
 
 You also own `stub.py` in the same directory. The driver reads the environment variable `ACCEPTANCE_TARGET` with the values `real` (the default) and `stub`. Under `stub`, every boundary call goes to `stub.py`, which returns empty results: exit code 0, empty stdout, empty file text, or `None`, whichever fits the call. The stub must contain no logic that could satisfy an assertion.
 
@@ -31,20 +31,20 @@ Write every check as an assertion. Against the stub, only failures caused by an 
 
 ## Rule 4. Tagging
 
-Every test carries the ID of each criterion it covers, and every criterion in the spec is covered by at least one test.
+Every test carries the ID (identifier) of each criterion it covers, and every criterion in the spec is covered by at least one test.
 
-- Python: the marker `@pytest.mark.ac("AC-01")`, with one or more IDs as arguments.
+- Python: the marker `@pytest.mark.ac("AC-01")`, with one or more IDs (identifiers) as arguments.
 - Any other language: the literal text `[AC-01]` in the test title.
 
 Use exactly these two forms. A test with no tag is a defect, and so is a criterion with no test.
 
 ## Rule 5. Gaps
 
-If a criterion is ambiguous, contradicts another, lacks an example you need, or names something the interface file does not define, do not guess. Append one line per gap to `spec-gaps.md` in {SUITE_DIR}, in the form `AC-0N: <what is missing>`. Then keep writing tests for every other criterion. A gap parks that criterion. It does not stop the build, and it does not stop you. If a gap leaves you without the exact value the example's Then states, write no test and no AC tag for that criterion, even if you could assert something weaker (such as a file existing), and mark it `parked` in the AC table. A weaker stand-in test would make the tag check count it as covered.
+If a criterion is ambiguous, contradicts another, lacks an example you need, or names something the interface file does not define, do not guess. Append one line per gap to `spec-gaps.md` in `{SUITE_DIR}`, in the form `AC-0N: <what is missing>`. Then keep writing tests for every other criterion. A gap parks that criterion. It does not stop the build, and it does not stop you. If a gap leaves you without the exact value the example's Then states, write no test and no AC (acceptance criterion) tag for that criterion, even if you could assert something weaker (such as a file existing), and mark it `parked` in the AC table. A weaker stand-in test would make the tag check count it as covered.
 
 ## Before you finish
 
-Run the whole suite against the stub with `ACCEPTANCE_TARGET=stub` and your project's test command. The suite as a whole must fail against the stub. A single test may pass there only when its signed example expects exactly the empty result the stub gives (for example exit 0). List each such test, with that reason, both in your return and in `allowed-stub-passes.txt` in {SUITE_DIR}: one line per test, the test name exactly as the runner's report writes it, one tab, then the reason. Create the file empty when no test passes against the stub. Any other test that passes against the stub asserts too little: add a control drawn from another example of the same criterion until it fails there. Never change an expected value to make a test fail.
+Run the whole suite against the stub with `ACCEPTANCE_TARGET=stub` and your project's test command. The suite as a whole must fail against the stub. A single test may pass there only when its signed example expects exactly the empty result the stub gives (for example exit 0). List each such test, with that reason, both in your return and in `allowed-stub-passes.txt` in `{SUITE_DIR}`: one line per test, the test name exactly as the runner's report writes it, one tab, then the reason. Create the file empty when no test passes against the stub. Any other test that passes against the stub asserts too little: add a control drawn from another example of the same criterion until it fails there. Never change an expected value to make a test fail.
 
 ## Return format
 

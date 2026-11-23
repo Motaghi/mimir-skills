@@ -7,7 +7,7 @@ Parts of this package are adapted from third-party MIT-licensed text.
 - Author: Lauren Tan
 - Adapted from commit: 88d47514b82e7c44f00f2b2a72ff6dd12158038c
 
-This pin is drawn on by the evidence-field section of SKILL.md only: the six decision fields, the rule that evidence is a pointer and not a paragraph, the examples of an outcome, and the rule that a wrong entry is superseded by a later one and never edited. Local wording and routing, not upstream: the recording of the fields in the channel line, classified list or sweep record that each close step already writes, the marking of an entry with no resolving pointer as unverified, and the rule that the step gates still decide pass or stop. The log script, the separate decision log file, the transcript audit and the cross-model review of the trail are not adopted.
+This pin is drawn on by the evidence-field section of `SKILL.md` only: the six decision fields, the rule that evidence is a pointer and not a paragraph, the examples of an outcome, and the rule that a wrong entry is superseded by a later one and never edited. Local wording and routing, not upstream: the recording of the fields in the channel line, classified list or sweep record that each close step already writes, the marking of an entry with no resolving pointer as unverified, and the rule that the step gates still decide pass or stop. The log script, the separate decision log file, the transcript audit and the cross-model review of the trail are not adopted.
 
 The adaptation rewrites the upstream wording for this skill. The licence below is reproduced exactly as it appears at the commit named above.
 

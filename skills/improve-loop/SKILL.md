@@ -1,7 +1,7 @@
 ---
 name: improve-loop
 description: >-
-  Improve any artifact (code, copy, plan, deck, UI) in rounds until a review
+  Improve any artifact (code, copy, plan, deck, UI (user interface)) in rounds until a review
   panel puts it at the bar. Each round a panel of independent reviewers scores
   it and lists findings, the orchestrating session makes the smallest fix per
   agreed finding, and the loop stops at the bar, the budget, a stall, or a
@@ -18,7 +18,7 @@ You run the loop yourself. The panel reviews, you fix. Reviewers never edit, and
 
 ## Inputs
 
-- **Target.** The artifact and where it lives (repo and branch, file path, URL). UI mode also needs the pages and widths to shoot.
+- **Target.** The artifact and where it lives (repo and branch, file path, URL (web address)). UI mode also needs the pages and widths to shoot.
 - **Bar.** Default: every panel member at 9/10 or better on the current version, no open blocker, the approved references beaten, and every main-intent check passing (see Before round 1).
 - **Budget.** Default: 3 rounds, plus a stall stop after 2 rounds in a row in which the lowest panel score does not rise.
 - **Panel.** Default: the two members in "Default panel" below. The owner can name others, for example four judges.

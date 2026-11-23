@@ -1,17 +1,17 @@
 # Acceptance checks
 
-build-team relies on four small checks and one file format. The skill does not ship them. This file specifies each as a plain contract, so you can write them in any language or use your test runner's own features. All of them are read-only: they report, and the PM decides.
+build-team relies on four small checks and one file format. The skill does not ship them. This file specifies each as a plain contract, so you can write them in any language or use your test runner's own features. All of them are read-only: they report, and the PM (project manager) decides.
 
 Conventions used below:
 
-- A criterion ID is `AC-` plus digits, for example `AC-07`.
+- A criterion ID (identifier) is `AC-` plus digits, for example `AC-07`.
 - A criterion is defined in one of two forms, and only inside a section whose heading contains `Acceptance criteria` or begins with `Amendment`. Line form: a line that starts with the ID, after an optional list marker, heading marks or markdown emphasis, for example `**AC-07. ...**`. Table form: a table row whose first cell is exactly the ID, in a table whose header cells are `ID`, `Given`, `When` and `Then` in that order; such a row is also an example row of that criterion. Any other mention of an ID, in prose or in a table with other headers such as a traceability table, defines nothing. Subsections of such a section are inside it. A line inside a fenced code block defines nothing. A line in line form or a row in table form outside these sections is a readiness failure, reported with its line number, never ignored. The spec readiness check and the criterion-tag check compute the criterion set with this same rule.
 - Every check prints one problem per line on stderr, prints nothing on stdout when it passes, and uses these exit codes: 0 pass, 1 one or more problems found, 2 bad usage or an unreadable input. An unreadable input is never a pass.
 - "The suite" means the frozen acceptance test files, the driver and the stub that the test author wrote. "The test command" is the project's own command that runs them.
 
 ## Run manifest (the format the other checks read)
 
-A run manifest is a JSON file written by the test run itself, never assembled from the test source. Its purpose is that tags and outcomes come from what ran.
+A run manifest is a JSON (JavaScript Object Notation) file written by the test run itself, never assembled from the test source. Its purpose is that tags and outcomes come from what ran.
 
 Input: nothing but the test run. A small plugin or reporter for your test runner writes the file when the run ends. The PM deletes the manifest path before every run, so a leftover file from an earlier run can never be read as a result.
 
@@ -34,7 +34,7 @@ Output, one JSON object:
 ```
 
 - `name`: the test name exactly as the runner's own report writes it.
-- `tags`: the criterion IDs the test carries. In Python with pytest, a marker such as `@pytest.mark.ac("AC-03")` with one or more IDs. In any other language, the literal text `[AC-03]` in the test title, which the reporter extracts. Two forms only.
+- `tags`: the criterion IDs (identifiers) the test carries. In Python with pytest, a marker such as `@pytest.mark.ac("AC-03")` with one or more IDs. In any other language, the literal text `[AC-03]` in the test title, which the reporter extracts. Two forms only.
 - `outcome`: one of `passed`, `failed`, `skipped`, `error`. `error` means the test did not complete its body (setup failure, collection failure).
 - `failure_kind`: for a failed test, `assertion` when the failure came from an assertion inside the test body, and `other` for anything else (an exception raised by the code under test, a setup error, a helper that forces a failure). `null` for tests that did not fail.
 - `complete`: true only when the runner reached the end of the whole selection. Run the test command directly, with no stop-at-first-failure option, or this will be false.

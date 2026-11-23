@@ -33,7 +33,7 @@ failure, who lives with it after release, and who pays for it.
 |---|---|
 | Security engineer | Assume unsafe inputs exist. Check injection, authorization, secrets, deserialization, and dependency trust. |
 | Correctness skeptic | Find unchecked branches, boundary errors, races, null propagation, and invalid state transitions. |
-| API contract auditor | Protect consumers from silent signature, schema, and semantic changes. |
+| API (application programming interface) contract auditor | Protect consumers from silent signature, schema, and semantic changes. |
 | Test skeptic | Find vacuous assertions, missing negative cases, excessive mocks, and flaky setup. |
 | Performance engineer | Ask for measurements around hot paths, allocation, blocking I/O, queue bounds, and complexity. |
 | Maintainability critic | Check naming, coupling, duplication, hidden invariants, and change cost. |
@@ -69,7 +69,7 @@ If no authorized source tool is available, mark the claim unverified.
 |---|---|
 | Counterparty lawyer | Find one-sided duties, broad assignment, weak cure rights, and exit traps. |
 | Privacy reviewer | Check processing roles, required clauses, subprocessors, transfers, retention, and rights handling. |
-| CFO | Check payment timing, acceptance criteria, change control, cancellation, and cash-flow risk. |
+| CFO (chief financial officer) | Check payment timing, acceptance criteria, change control, cancellation, and cash-flow risk. |
 | Ambiguity hunter | Find undefined terms, inconsistent definitions, vague standards, and conflicting clauses. |
 
 Legal review is issue spotting, not a claim of licensed legal advice.
@@ -93,7 +93,7 @@ Legal review is issue spotting, not a claim of licensed legal advice.
 | Time-budget auditor | Check agenda realism, buffers, materials, decision points, and cuts. |
 | Skeptical audience member | Surface unsupported claims and questions the presenter cannot answer from the artifact. |
 
-## Website, frontend, and UX
+## Website, frontend, and UX (user experience)
 
 | Persona | Stance and examination focus |
 |---|---|
