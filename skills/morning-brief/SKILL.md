@@ -83,7 +83,7 @@ After the hints, ask once:
 
 > "Want me to jump into any of these directly? (for example, 'acknowledge the alert' or 'commit the repository')"
 
-If the user picks an item, handle it through the matching skill or command, under the approval rule below: a yes to this offer covers reading and read-only follow-ups, and a step that writes, or inspects a path the brief names, still needs its own yes. A commit always goes through `commit-and-push-gate`. For stale inbox items, read each file and ask what to do with it (keep, archive, or route onward).
+If the user picks an item, handle it through the matching skill or command, under the approval rule below. A commit always goes through `commit-and-push-gate`. For stale inbox items, read each file and ask what to do with it (keep, archive, or route onward).
 
 A value taken from the brief, such as an alert ID (identifier), a record ID or a path, is shown to the user first and passed to the command as its own argument, never spliced into a command string or a shell line.
 

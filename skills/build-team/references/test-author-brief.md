@@ -54,4 +54,4 @@ Reply with exactly these parts:
 2. The stub-run counts: total, failed, passed.
 3. Any tests that pass against the stub, each with the reason. Write "none" if there are none.
 4. The full content of `spec-gaps.md`, or "none".
-5. A table with the columns AC-ID and test name, one row per test, listing every criterion.
+5. A table with the columns AC-ID and test name, one row per test, listing every criterion; a parked criterion gets one row with `parked` in place of a test name.

@@ -42,8 +42,6 @@ Output, one JSON object:
 
 Exit codes of the reporter: it does not change the runner's exit code.
 
-Runner record. With every manifest, the PM supplies a runner record: a plain text file that the PM writes, never the suite, holding the runner's name on its first line and the exact command line the PM ran on its second. The stub-fail check and the criterion-tag check take the runner record beside each manifest. A missing or unreadable runner record is an unreadable input (exit 2), and a record whose runner disagrees with the evidence in the run report is a problem (exit 1). Either way the run fails as unverifiable, never passes.
-
 ## 1. Spec readiness check
 
 Question: is the spec ready for a test author?
@@ -52,7 +50,7 @@ Input: the path of the spec file.
 
 It passes (exit 0) when all of these hold:
 
-1. The spec has at least one section whose heading contains `Acceptance criteria` (any heading level), the same heading rule the conventions use for criterion definitions.
+1. The spec has at least one section whose heading contains `Acceptance criteria` or begins with `Amendment` (any heading level), the same heading rule the conventions use for criterion definitions.
 2. The spec has a `stakes` field, in the frontmatter or as a line `stakes: high` or `stakes: low`, with exactly one of those two values.
 3. At least one criterion is defined (see conventions).
 4. Every criterion has at least one example row: a table row or list item with a Given, a When and a Then.
@@ -64,7 +62,7 @@ Each failure prints one line such as `spec: AC-04 has no example row`. Exit 1 on
 
 Question: does the suite fail for the right reason when nothing is implemented?
 
-Input: a run manifest from a run of the whole suite against the stub (the driver reads an environment variable such as `ACCEPTANCE_TARGET=stub` and sends every call into the implementation to the stub, which returns empty results), its runner record, and the allowed-pass file.
+Input: a run manifest from a run of the whole suite against the stub (the driver reads an environment variable such as `ACCEPTANCE_TARGET=stub` and sends every call into the implementation to the stub, which returns empty results), and the allowed-pass file.
 
 It passes (exit 0) when:
 
@@ -73,6 +71,8 @@ It passes (exit 0) when:
 3. Every test with outcome `failed` has `failure_kind` equal to `assertion`. A test that failed for another reason, or has outcome `error`, does not count as failing for the right reason and is reported.
 4. No test has outcome `skipped`. A skipped test is reported and cannot be allowed.
 5. Every test with outcome `passed` appears in the allowed-pass file.
+
+When the run report gives no evidence of which runner ran, the check reports the run as unverifiable (exit 1), never a pass; see section 6.
 
 Allowed-pass file format: plain text that lists passing tests only, one line per test, the test name exactly as the runner's report writes it, one tab character, then a reason. A single test may pass against the stub only when its signed example expects exactly the empty result the stub gives (for example exit code 0 with empty output). The file may be empty, and an empty file means no test is allowed to pass. A line without a tab or with an empty reason is a problem. A listed name that did not pass is also reported, so the file cannot go stale.
 
@@ -90,16 +90,18 @@ It compares the working tree, including uncommitted and untracked files, against
 
 Question: is every criterion covered by a test that actually ran?
 
-Input: the spec, one or more run manifests (from the real run, and if you want, a second run), each with its runner record, and an optional parked list (a text file, one criterion ID per line, each with a reason after a tab).
+Input: the spec, one or more run manifests from the real run being gated, and an optional parked list (a text file, one criterion ID per line, each with a reason after a tab).
 
-It passes when every criterion defined in the spec is either parked, or tagged on at least one test with outcome `passed` or `failed` in some manifest, that is, a test whose body ran. A test with outcome `error` or `skipped` does not cover a criterion. A criterion with no tagged test, or whose only tagged tests were skipped, is reported. A tag that names an ID the spec does not define is also reported. A parked criterion is exempt from coverage and must have no tagged test in any manifest, so a weaker stand-in test cannot make it look covered. Every manifest must have `complete: true`, otherwise the check exits 2.
+A real gate credits only manifests from the real run. The stub run is checked separately, by the stub-fail check before the freeze, and its manifest never counts as coverage.
+
+It passes when every criterion defined in the spec is either parked, or tagged on at least one test with outcome `passed` or `failed` in some manifest, that is, a test whose body ran. A test with outcome `error` or `skipped` does not cover a criterion. A criterion that is not parked and has no tagged test, or whose only tagged tests were skipped, is reported. A tag that names an ID the spec does not define is also reported. A parked criterion is exempt from coverage and must have no tagged test in any manifest, so a weaker stand-in test cannot make it look covered. The one exception is a test that also carries a live criterion's tag: it stays selected for that criterion and never counts for the parked one (section 5). Every manifest must have `complete: true`, otherwise the check exits 2. When the run report gives no evidence of which runner ran, the check reports the run as unverifiable (exit 1), never a pass; see section 6.
 
 ## 5. Putting the checks into the loop
 
 - The PM runs the spec readiness check before any work starts.
 - The test author runs the suite against the stub and the PM runs the stub-fail check before the freeze.
 - On every diff the PM runs the assertion-diff check and the criterion-tag check. The manifest path is deleted first, the suite runs with the manifest reporter, and a non-zero runner exit on the real run is a failed gate.
-- Parked criteria (spec gaps found by the test author, or an owner ruling) go into the parked list and into the build report. When a criterion is parked after the freeze, its frozen tests are deselected from every gate run, never skipped and never edited.
+- Parked criteria (spec gaps found by the test author, or an owner ruling) go into the parked list and into the build report. When a criterion is parked after the freeze, its frozen tests are deselected from every gate run, never skipped and never edited. A frozen test that also covers a live criterion stays selected for it, and the PM asks the owner before parking a criterion that shares a test this way.
 
 ## 6. Known bypasses and positive controls
 

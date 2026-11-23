@@ -30,7 +30,7 @@ If the trigger is ambiguous, ask which conversation thread to hand off. If you a
 
 ### Step 1: Extract the five fields
 
-Use the conversation you can see. Earlier history that was compacted or is not in context is unknown: mark any field that depends on it `unknown`, never guess. A list field keeps its type and holds the one item `unknown` (`["unknown"]`), which renders as `- unknown`; `current_state` says `unknown` for the part it cannot see. Build these fields with these exact names:
+Use the conversation you can see. Earlier history that was compacted or is not in context is unknown: mark any field that depends on it `unknown`, never guess. Keep the entries you can see. When a list field may hold more from history you cannot see, add the item `unknown: earlier history not visible`; only a field that is wholly unknown holds the one item `unknown` (`["unknown"]`). Both render like any other item, as `- unknown: earlier history not visible` and `- unknown`. `current_state` says `unknown` for the part it cannot see. Build these fields with these exact names:
 
 - `open_decisions`: list of strings, each one a decision the user has not yet made or a question awaiting their answer.
 - `active_files`: list of strings, each one a file path you have read, written or edited this session.

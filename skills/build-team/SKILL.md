@@ -163,7 +163,8 @@ and a red suite on the shared tree blocks every other session's gate.
    and outcomes come from the test run, never from source: delete the manifest
    path first, run the suite with the run-manifest reporter, on the real run
    treat a failing test-runner exit code as a failed gate whatever the manifest
-   says, and pass every manifest to the tag check. Which lines define a
+   says, and pass every manifest from the real run to the tag check; the stub
+   run is checked only by the stub-fail check, before the freeze. Which lines define a
    criterion, and how an amendment replaces an earlier definition, is set once in
    `references/acceptance-checks.md`; the spec readiness check and the
    criterion-tag check both use it. The format and the checks are specified in
@@ -181,7 +182,9 @@ continues on the rest. A criterion can also be parked by an owner ruling. Parked
 criteria are listed in the build report; where the project keeps a parked-criteria
 list for its acceptance suites, the PM adds the criterion there. A parked
 criterion is exempt from the tag check, and its frozen tests, if the suite
-already has any, are deselected from every gate run, never skipped. The frozen
+already has any, are deselected from every gate run, never skipped. A frozen
+test that also covers a live criterion stays selected for it, and the PM asks
+the owner before parking a criterion that shares a test this way. The frozen
 test files themselves are never edited to park a criterion. The PM batches parked criteria and puts them to the
 owner through the host's question tool.
 

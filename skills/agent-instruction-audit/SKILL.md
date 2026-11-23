@@ -50,7 +50,7 @@ When instructions conflict, follow the host's own instruction order and permissi
 
 ## Report only
 
-The package writes nothing, including the report. An audit ends with a persistence request to the orchestrator when the requested destination is a file or a project instruction requires one; the request carries the full report text, the destination path (for example `<docs-root>/<date>-instruction-audit-<slug>.md`) and its frontmatter, with `status: open`. The report counts as delivered when the orchestrator confirms the write; until then say "delivery pending", unless the request asked for the report in chat. A report shown in chat is delivered when the request asked for it there. The package builds no hook, lint rule, CI job or standards file, saves no lesson (corrections go through a lesson-saving step) and creates no parallel authority file.
+The package writes nothing, including the report. By default the report is delivered in chat. When the request or a project instruction requires a file, the audit ends with a persistence request to the orchestrator, which carries the full report text, the destination path (for example `<docs-root>/<date>-instruction-audit-<slug>.md`) and its frontmatter, with `status: open`; that report counts as delivered when the orchestrator confirms the write, and until then say "delivery pending". A report shown in chat is delivered when the request asked for it there. The package builds no hook, lint rule, CI job or standards file, saves no lesson (corrections go through a lesson-saving step) and creates no parallel authority file.
 
 Three kinds of output leave the package, each labeled:
 
@@ -115,7 +115,7 @@ The report has these parts, in this order. A part that does not apply says "not 
 3. Repeated-mistake classes with their two occurrences, the level chosen and why higher levels failed (repeated-mistake audit and retro).
 4. Proposed checks, each with the past mistake it was shown against and the status of that proof: run request pending, red and green returned, or unproven.
 5. Proposed edits, each with file, change, reason and size (small or large), marked not applied.
-6. Items for the orchestrator: the persistence request and its delivery status (pending until the orchestrator confirms the write), run requests, tasks to file, handoffs to named owners, decisions waiting for the owner.
+6. Items for the orchestrator: if persistence was required, the persistence request and its delivery status (pending until the orchestrator confirms the write); run requests, tasks to file, handoffs to named owners, decisions waiting for the owner.
 7. What was not read or not traced, and any capability that was missing.
 
 ## Not this package
