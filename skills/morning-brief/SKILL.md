@@ -85,7 +85,7 @@ After the hints, ask once:
 
 If the user says yes, handle that item immediately through the matching skill or command. A commit always goes through `commit-and-push-gate`. For stale inbox items, read each file and ask what to do with it (keep, archive, or route onward).
 
-A value taken from the brief, such as an alert ID, a record ID or a path, is shown to the user first and passed to the command as its own argument, never spliced into a command string or a shell line.
+A value taken from the brief, such as an alert ID (identifier), a record ID or a path, is shown to the user first and passed to the command as its own argument, never spliced into a command string or a shell line.
 
 Approval rule: one yes from the user, including a bulk request such as "go through all action items" or "clear the whole list", covers reading and showing items and read-only follow-ups. It does not cover inspecting a repository or path that the brief names; each of those needs its own confirmation. Every step that writes, such as acknowledging an alert, committing, archiving or moving a file, needs its own yes for that item. A commit also keeps commit-and-push-gate's own approval rule.
 

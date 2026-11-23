@@ -14,7 +14,7 @@ A user or orchestrator naming this skill, by name or slash command, or attaching
 
 Without activation, ordinary questions are answered normally, without the numbered report.
 
-Even when attached, the method declines customer-facing copy, social posts and articles, and names the owner from "Not this package".
+Even when active, the method declines customer-facing copy, social posts and articles, and names the owner from "Not this package".
 
 ## Execution limits
 
