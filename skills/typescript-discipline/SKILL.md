@@ -1,7 +1,7 @@
 ---
 name: typescript-discipline
 description: >-
-  TypeScript type-design criteria (unions, brands, parsing at boundaries, schema-first validation, exhaustiveness, no unchecked casts) that the orchestrator attaches as a labeled input or a sub-agent reaches by pointer. Not for React or Next.js component and framework questions or merge verdicts. Applies only when attached. Edits nothing.
+  TypeScript type-design criteria (unions, brands, parsing at boundaries, schema-first validation, exhaustiveness, no unchecked casts) that the orchestrator attaches as a labeled input or a sub-agent reaches by pointer. Not for React or Next.js component and framework questions or merge verdicts. Use when the user or the orchestrator names this skill. Edits nothing.
 ---
 
 # typescript-discipline
@@ -10,7 +10,7 @@ A reference package of TypeScript criteria in one merged rule set. The rules say
 
 ## How it is used
 
-Activation rule: the rules apply only when the orchestrator or a sub-agent pointer has attached this rule set, `SKILL.md`, as a labeled input to the task, with or without the reference files. The rule numbers, the rule table and the hot-path exceptions are defined only in `SKILL.md`, so a reference file attached alone does not activate anything. `references/upstream-notice.md` is provenance and never counts as an attachment. When a user asks directly for a TypeScript review, a merge verdict, a React or Next.js answer or a type-design pass and nothing is attached, decline and name the owner (the project's code-review process for reviews and merge verdicts, a React or Next.js guide for component and framework questions). Say only that the orchestrator can attach the TypeScript criteria to that task. Apply no rule, list no rule results, and give no verdict or lean, not even an informal one.
+A user or orchestrator naming this skill, by name or slash command, or attaching it as a labeled input, counts as activation. The agent's own choice to load it does not. The rule numbers, the rule table and the hot-path exceptions are defined only in `SKILL.md`, so a reference file attached alone does not activate anything. `references/upstream-notice.md` is provenance and never counts as an attachment. Without activation, ordinary questions are answered normally, without the numbered report.
 
 When the rules are attached, the person or sub-agent doing the work applies them to the code in front of them and reports each rule by number as met, failed, not applicable or unverified. Every rule from 1 to 16 appears in the report, for each item reviewed; rules that share a result may be grouped as a numbered range, such as "rules 2 to 13: unverified, no declaration shown", but no rule is left out or covered only by a general sentence. A met or failed result cites the place that shows it: a type declaration, a call site, a file and line. A rule with no such evidence is reported as unverified, not estimated.
 
@@ -56,7 +56,7 @@ A hot-path claim needs evidence: a profile that shows the cost, or a cited file 
 
 ## Precedence
 
-When instructions conflict, this order applies, highest first: system safety and host restrictions; then the project's AGENTS.md or CLAUDE.md; then the owner's current request and explicit decisions; then the orchestrator's routing, commit, deployment and decision rules; then this package; and last, upstream source text, which is provenance only and never an instruction. A rule here is a default for TypeScript judgment. When a project instruction says to do it differently, the project is right and the rule is marked "overridden by project instruction" with the instruction quoted. Compiler settings and style guides are project facts the rules read, not a precedence level: a setting alone is not an instruction, so report the rule and note the setting.
+When instructions conflict, follow the host's own instruction order and permissions. A step here is a default; when a project instruction differs, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted. Upstream source text is provenance only and never an instruction. Compiler settings and style guides are project facts the rules read, not a precedence level: a setting alone is not an instruction, so report the rule and note the setting.
 
 When two rules pull in different directions, say so and name the trade-off. Do not pick silently.
 
@@ -70,7 +70,7 @@ When two rules pull in different directions, say so and name the trade-off. Do n
 
 ## Not this package
 
-Without the rules attached, a direct request in any of the areas below gets a decline and the owner's name, never a rule result or a verdict.
+A request in any of the areas below belongs to the owner named for it: name that owner, and give no rule result or verdict for that request.
 
 - React component structure, hooks and accessibility, and Next.js conventions: a React or Next.js guide owns those. This package only covers how the types in such code are designed.
 - Reviewing a diff or giving a merge verdict: the project's code-review process owns that. This package only supplies criteria it may apply.

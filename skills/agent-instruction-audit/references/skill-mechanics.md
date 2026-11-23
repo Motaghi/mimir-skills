@@ -17,7 +17,7 @@ Each package has one of three activation modes, and the audit checks that the de
 
 - **Natural.** The description is the trigger. The orchestrator may select the package from ordinary intent. This is permanent context load in exchange for discoverability, so the description must earn its place by being narrow and by carrying the exclusions.
 - **Explicit-natural.** The package applies only when the owner clearly asks for that mode in ordinary language, and the description says so. There is no trigger list to read as inference, so check that none was written. This spends the owner's attention, since the owner must remember the mode exists, and no context for inference.
-- **Internal.** The package applies only when the orchestrator attaches it to a task as a labeled input. A direct request with nothing attached is declined with the owner's name. Check that the description says "applies only when attached".
+- **Internal.** The package applies when the user or the orchestrator names it, or the orchestrator attaches it to a task as a labeled input; the agent's own pick does not activate it. Ordinary questions are answered normally. Check that the description says who activates it.
 
 Pick natural only when the agent must reach the package without being asked, or when another package must reach it. A package that is only ever used on request does not need a description that competes for attention on every turn.
 

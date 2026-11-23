@@ -66,7 +66,7 @@ Skills here name what they need in capability words instead of tool names, so th
 |---|---|
 | package | One skill folder: its `SKILL.md` and the files it points to. |
 | run request | A step the skill does not run itself: the exact command, directory, inputs, expected result and evidence to bring back, handed to the orchestrator to run. |
-| orchestrator | The main agent or session that reads a request, routes the work and attaches skills to tasks. With a single agent, that agent. |
+| orchestrator | The main agent or session that reads a request, routes the work and attaches skills to tasks. With a single agent, that agent. If you are also the orchestrator, carry out run requests yourself after stating their effects, under the rules the skill sets for the orchestrator: a step that writes runs in an isolated checkout, never the shared working tree, and every step the skill calls irreversible goes to the owner first. |
 | owner | The person who owns the project and makes the decisions the skill must not make for them. |
 | `filesystem` | Read (and where a skill says so, write) files in the project. |
 | `git-read` | Read-only git: status, log, diff, blame, history. Nothing that changes the tree, the index, refs or remotes. |
@@ -117,17 +117,15 @@ The other skills (changelog-drafter, refine-pattern, commit-and-push-gate, no-mi
 - **build-team** relies on acceptance checks that you implement yourself: a spec readiness check, a stub-fail check, an assertion-diff check, a criterion-tag check and a run-manifest reporter for your test runner. [acceptance-checks.md](skills/build-team/references/acceptance-checks.md) specifies each as a contract. Without them build-team can still run as a team, but the frozen-suite gate is unverified and the build report must say so.
 - Several skills use a test runner, git and a shell. `changelog-drafter` needs Python 3.
 
-### Skills that act only when attached
+### Criteria skills
 
-`typescript-discipline`, `engineering-principles`, `internal-technical-writing` and `blast-radius` are criteria or methods, not general behaviours. They decline a direct request unless the orchestrator or you attach the skill as a labeled input to the task. A worked example of such a task brief:
+`typescript-discipline`, `engineering-principles`, `internal-technical-writing` and `blast-radius` hold criteria or a method. They activate when you or the orchestrator name the skill, or when it is attached to a task as a labeled input; an agent picking one on its own does not activate it. A worked example of such a task brief:
 
 ```text
 Task: review the diff on branch feature/export for type-design problems.
 Attached input (labeled): skills/typescript-discipline/SKILL.md
 Report each numbered rule as met, failed, not applicable or unverified, with a file and line for each result.
 ```
-
-Without the attached input, the same request is answered with a decline that names who owns it.
 
 ## Credits and licence
 

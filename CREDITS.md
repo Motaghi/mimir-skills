@@ -18,7 +18,7 @@ Author: Lauren Tan
 Repository: https://github.com/cursor/plugins
 Pinned commit: 88d47514b82e7c44f00f2b2a72ff6dd12158038c
 Licence: MIT License, Copyright (c) 2026 Lauren Tan
-Our change: Merged with the second pstack skill into one numbered rule set with a report form, rewrote the code examples with new names, corrected three upstream examples so they type-check under strict settings, and added the hot-path exceptions, the evidence condition for claiming a hot path and the attach-only activation rule.
+Our change: Merged with the second pstack skill into one numbered rule set with a report form, rewrote the code examples with new names, corrected three upstream examples so they type-check under strict settings, and added the hot-path exceptions, the evidence condition for claiming a hot path and an activation rule under which the user or the orchestrator naming the rule set, or attaching it, activates it.
 
 ### typescript-discipline from principle-type-system-discipline
 Upstream skill: pstack/skills/principle-type-system-discipline

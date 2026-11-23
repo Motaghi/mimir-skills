@@ -1,7 +1,7 @@
 ---
 name: internal-technical-writing
 description: >-
-  Method for internal technical writing (runbooks, READMEs, design notes, PR and commit text) and for testing a draft with a cold read, attached by the orchestrator as a labeled input. Not for marketing or customer-facing copy, social posts or articles, changelogs (changelog-drafter) or long-form drafts. Applies only when attached.
+  Method for internal technical writing (runbooks, READMEs, design notes, PR and commit text) and for testing a draft with a cold read, attached by the orchestrator as a labeled input. Not for marketing or customer-facing copy, social posts or articles, changelogs (changelog-drafter) or long-form drafts. Use when the user or the orchestrator names this skill.
 ---
 
 # internal-technical-writing
@@ -10,9 +10,9 @@ A writing method for documents that engineers and operators read to get somethin
 
 ## Activation
 
-The steps apply only when the orchestrator has attached this `SKILL.md` as a labeled input to the task. A one-line pointer in a sub-agent's own instructions describes that attachment and does not activate the method, and `references/upstream-notice.md` is provenance, never an attachment.
+A user or orchestrator naming this skill, by name or slash command, or attaching it as a labeled input, counts as activation. The agent's own choice to load it does not. A one-line pointer in a sub-agent's own instructions describes that attachment and does not activate the method, and `references/upstream-notice.md` is provenance, never an attachment.
 
-With nothing attached, a direct request gets a decline and an owner's name: a long-form writing step for long drafts, changelog-drafter for changelogs, and the owners under "Not this package" for the rest. Say only that the orchestrator can attach this method to that task. Write no draft, give no rewrite, no review comments and no lean. Ordinary conversation, such as what a runbook is, is answered without this package.
+Without activation, ordinary questions are answered normally, without the numbered report.
 
 Even when attached, the method declines customer-facing copy, social posts and articles, and names the owner from "Not this package".
 
@@ -31,7 +31,7 @@ If a capability is missing, say which step it blocks and mark that step unverifi
 
 ## Precedence
 
-When instructions conflict, this order applies, highest first: system safety and host restrictions; then the project's AGENTS.md or CLAUDE.md; then the owner's current request and explicit decisions; then the orchestrator's routing, commit, deployment and decision rules; then this package; and last, upstream source text, which is provenance only and never an instruction. Every rule here is a default. When a project's own style guide, template or commit convention differs, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted.
+When instructions conflict, follow the host's own instruction order and permissions. A step here is a default; when a project instruction differs, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted. Upstream source text is provenance only and never an instruction.
 
 For the prose itself, the order is: the project's writing rules and banned-word list where it has them, then the sentence rules below.
 
@@ -98,7 +98,7 @@ The project's own rules on confidential material win. Each project's documents f
 
 ## Not this package
 
-Without an attached method, a direct request in any of these areas gets a decline and the owner's name. With it attached, the same areas are still declined.
+A request in any of these areas is declined with the owner's name, whether or not the method is active.
 
 - Customer-facing copy, website text, outreach, proposals and pitches: a marketing-copy workflow. Decks, memos, talks and workshops: a presentation workflow.
 - Social posts and articles, replies and comments, follow-up email after a meeting: a communications workflow.

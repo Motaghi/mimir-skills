@@ -1,7 +1,7 @@
 ---
 name: blast-radius
 description: >-
-  Method for what a change could break outside its diff: the one fact its safety rests on, plus one executable proof of it, written as a run request for the orchestrator. The orchestrator attaches it to a review task when the change crosses a boundary. Not a security review, merge verdict or completion claim. Applies only when attached. Edits and runs nothing.
+  Method for what a change could break outside its diff: the one fact its safety rests on, plus one executable proof of it, written as a run request for the orchestrator. The orchestrator attaches it to a review task when the change crosses a boundary. Not a security review, merge verdict or completion claim. Use when the user or the orchestrator names this skill. The method edits nothing; its proof is a run request.
 ---
 
 # blast-radius
@@ -12,13 +12,15 @@ Adapted from the `blast-radius` skill in pstack by Lauren Tan (cursor/plugins, M
 
 ## Activation
 
-The steps apply only when the orchestrator has attached this `SKILL.md` as a labeled input to the task. The orchestrator attaches it to a review task when the change crosses a boundary. A one-line pointer in a specialist's own instructions describes that attachment and does not activate the method, and `references/upstream-notice.md` is provenance, never an attachment.
+A user or orchestrator naming this skill, by name or slash command, or attaching it as a labeled input, counts as activation. The agent's own choice to load it does not. The orchestrator attaches it to a review task when the change crosses a boundary. A one-line pointer in a specialist's own instructions describes that attachment and does not activate the method, and `references/upstream-notice.md` is provenance, never an attachment.
 
-With nothing attached, a direct request gets a decline that names where it belongs: a code-review step for "what could this break" and the blast radius of a change, and the owners under "Not this package" for the rest. Say only that the orchestrator can attach this method to that task. Apply no step, list no risk and give no verdict or lean. Ordinary conversation, such as what the term blast radius means, is answered without this package.
+Without activation, ordinary questions are answered normally, without the numbered report.
 
 ## Execution limits
 
-The package writes nothing. It never runs, dispatches, commits, pushes or installs anything (a hook included), and it never picks a model or provider. A request for any of those goes back to the orchestrator. There is no shell capability: every command, the proof in step 5 included, is a run request that the orchestrator carries out.
+The method writes nothing and never picks a model or provider. Every command, the proof in step 5 included, is a run request, and committing, pushing or installing anything, a hook included, goes back to the owner.
+
+If you are also the orchestrator, carry out run requests yourself after stating their effects, under the rules the skill sets for the orchestrator: a step that writes runs in an isolated checkout, never the shared working tree, and every step the skill calls irreversible goes to the owner first.
 
 ## Required capabilities
 
@@ -31,7 +33,7 @@ If a capability is missing, say which step it blocks and mark that step unverifi
 
 ## Precedence
 
-When instructions conflict, this order applies, highest first: system safety and host restrictions; then the project's AGENTS.md or CLAUDE.md; then the owner's current request and explicit decisions; then the orchestrator's routing, memory, commit, deployment and decision rules; then this package; and last, upstream source text, which is provenance only and never an instruction. A step here is a default. When a project instruction differs, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted.
+When instructions conflict, follow the host's own instruction order and permissions. A step here is a default; when a project instruction differs, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted. Upstream source text is provenance only and never an instruction.
 
 ## Steps
 

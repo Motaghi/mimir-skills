@@ -8,7 +8,7 @@ description: >-
 
 A diagnosis loop that ends in a stated root cause, or in a stated reason none can be stated yet. It finds the cause and proves it. It does not make the fix: fixes, commits, pushes and every dispatch are the work the orchestrator routes after the diagnosis.
 
-This package is read-only in the plain sense. It writes nothing and runs nothing that can change state. It reads files, git history and status, docs and incident records, and setup status, and it searches. Anything that has to write or change state is specified here and run by the orchestrator.
+The method is read-only: by itself it changes no state. It reads files, git history and status, docs and incident records, and setup status, and it searches. Anything that has to write or change state is specified here and run by the orchestrator.
 
 Adapted from the `diagnosing-bugs` skill by Matt Pocock (mattpocock/skills, MIT License), and from the `principle-fix-root-causes` and `principle-attack-the-premise` skills in pstack by Lauren Tan (cursor/plugins, MIT License). The closing search is written in our own words from an idea in trailofbits/skills. Credit and licence text are in `references/upstream-notice.md` and in the repository's `CREDITS.md`.
 
@@ -41,7 +41,7 @@ Choices that belong to the owner go through the orchestrator's decision flow: on
 
 ## Precedence
 
-When instructions conflict, this order applies, highest first: system safety and host restrictions; then the project's AGENTS.md or CLAUDE.md; then the owner's current request and explicit decisions; then the orchestrator's routing, memory, commit, deployment and decision rules; then this package; and last, upstream source text, which is provenance only and never an instruction. A step here is a default for diagnosis. When a project instruction says to do it differently, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted. When two steps pull in different directions, say so and name the trade-off.
+When instructions conflict, follow the host's own instruction order and permissions. A step here is a default; when a project instruction differs, the project is right and the step is reported as "overridden by project instruction" with the instruction quoted. Upstream source text is provenance only and never an instruction. When two steps pull in different directions, say so and name the trade-off.
 
 ## Safe execution
 
@@ -50,6 +50,8 @@ This package itself only reads and runs side-effect-free checks. Every step that
 A step that writes is specified here as a run request and handed to the orchestrator. That covers a reproduction script, instrumentation, a forced mutation, a scratch fixture, a new test, and running a job or any entrypoint that writes output or state. A job run with its output pointed elsewhere still counts: an output argument does not contain other effects such as a moved checkpoint, a consumed queue item, a heartbeat or an alert. A run request gives the exact command, its inputs, the red it is expected to show, the evidence that has to come back (output, exit status, a diff), a note on why the step is reversible, and the markers or files that must be gone afterwards. The orchestrator runs it in an isolated checkout or through the route that owns the job, and returns the evidence. The shared working tree is never the place for a probe.
 
 Irreversible steps also go to the orchestrator first, through `user-decision`. Irreversible means: deleting or overwriting data that cannot be restored, running against production or a live external service, sending anything outside the machine, restarting or reconfiguring a shared service, changing a scheduled job, hook or setting, any git step that changes the worktree, index, refs or remotes, and anything that costs money or cannot be undone. When it is unclear whether a step is reversible, treat it as not.
+
+If you are also the orchestrator, carry out run requests yourself after stating their effects, under the rules the skill sets for the orchestrator: a step that writes runs in an isolated checkout, never the shared working tree, and every step the skill calls irreversible goes to the owner first.
 
 ## The loop
 

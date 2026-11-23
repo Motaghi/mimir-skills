@@ -30,7 +30,7 @@ If the trigger is ambiguous, ask which conversation thread to hand off. If you a
 
 ### Step 1: Extract the five fields
 
-You have the full transcript in context. Build these fields with these exact names:
+Use the conversation you can see. Earlier history that was compacted or is not in context is unknown: mark any field that depends on it `unknown`, never guess. Build these fields with these exact names:
 
 - `open_decisions`: list of strings, each one a decision the user has not yet made or a question awaiting their answer.
 - `active_files`: list of strings, each one a file path you have read, written or edited this session.
