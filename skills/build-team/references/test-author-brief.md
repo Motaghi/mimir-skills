@@ -31,7 +31,7 @@ Write every check as an assertion. Against the stub, only failures caused by an 
 
 ## Rule 4. Tagging
 
-Every test carries the ID (identifier) of each criterion it covers, and every criterion in the spec is covered by at least one test, except a parked criterion (Rule 5), which has none.
+Every test carries the ID (identifier) of each criterion it covers, and every criterion in the spec is covered by at least one test, except a criterion parked before the freeze (Rule 5), which has none.
 
 - Python: the marker `@pytest.mark.ac("AC-01")`, with one or more IDs (identifiers) as arguments.
 - Any other language: the literal text `[AC-01]` in the test title.
@@ -40,7 +40,7 @@ Use exactly these two forms. A test with no tag is a defect, and so is a criteri
 
 ## Rule 5. Gaps
 
-If a criterion is ambiguous, contradicts another, lacks an example you need, or names something the interface file does not define, do not guess. Append one line per gap to `spec-gaps.md` in `{SUITE_DIR}`, in the form `AC-0N: <what is missing>`. Then keep writing tests for every other criterion. A gap parks that criterion. It does not stop the build, and it does not stop you. If a gap leaves you without the exact value the example's Then states, write no test and no AC (acceptance criterion) tag for that criterion, even if you could assert something weaker (such as a file existing), and mark it `parked` in the AC table. A weaker stand-in test would make the tag check count it as covered. A parked criterion is exempt from coverage, and if it is parked after the freeze, its tests are deselected from every gate run, never skipped or edited.
+If a criterion is ambiguous, contradicts another, lacks an example you need, or names something the interface file does not define, do not guess. Append one line per gap to `spec-gaps.md` in `{SUITE_DIR}`, in the form `AC-0N: <what is missing>`. Then keep writing tests for every other criterion. A gap parks that criterion. It does not stop the build, and it does not stop you. If a gap leaves you without the exact value the example's Then states, write no test and no AC (acceptance criterion) tag for that criterion, even if you could assert something weaker (such as a file existing), and mark it `parked` in the AC table. A weaker stand-in test would make the tag check count it as covered. A parked criterion is exempt from coverage. Parking after the freeze follows the shared rule in `acceptance-checks.md`: the parked criterion's tests are deselected from every gate run, never skipped or edited, except that a test that also covers a live criterion stays selected for it.
 
 ## Before you finish
 
