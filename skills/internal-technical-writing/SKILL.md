@@ -1,7 +1,7 @@
 ---
 name: internal-technical-writing
 description: >-
-  Method for internal technical writing (runbooks, READMEs, design notes, PR and commit text) and for testing a draft with a cold read, attached by the orchestrator as a labeled input. Not for marketing or customer-facing copy, social posts or articles, changelogs (changelog-drafter) or long-form drafts. Use when the user or the orchestrator names this skill.
+  Method for internal technical writing (runbooks, READMEs (read-me files), design notes, PR (pull request) and commit text) and for testing a draft with a cold read, attached by the orchestrator as a labeled input. Not for marketing or customer-facing copy, social posts or articles, changelogs (changelog-drafter) or long-form drafts. Use when the user or the orchestrator names this skill.
 ---
 
 # internal-technical-writing

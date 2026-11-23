@@ -1,7 +1,7 @@
 ---
 name: engineering-principles
 description: >-
-  Engineering review and implementation criteria that the orchestrator attaches as a labeled input or a sub-agent reaches by pointer, one file per principle. Not for general coding chat. Not a debugging, review, simplify or TDD workflow: root-cause-diagnosis, the project's code-review process, a simplification tool and build-team own those. Use when the user or the orchestrator names this skill. Edits nothing, dispatches nothing.
+  Engineering review and implementation criteria that the orchestrator attaches as a labeled input or a sub-agent reaches by pointer, one file per principle. Not for general coding chat. Not a debugging, review, simplify or TDD (test-driven development) workflow: root-cause-diagnosis, the project's code-review process, a simplification tool and build-team own those. Use when the user or the orchestrator names this skill. Edits nothing, dispatches nothing.
 ---
 
 # engineering-principles

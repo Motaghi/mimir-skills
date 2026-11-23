@@ -1,6 +1,6 @@
 # mimir-skills
 
-Twenty-five skills for coding agents, in plain `SKILL.md` folders. They come from the working setup behind the mimir orchestrator repository, cleaned of everything specific to that setup; the table says how much each was used there. Some are original. Some are forks of other people's MIT-licensed skills with changes we found useful, and each of those names its upstream author and pins the upstream commit in [CREDITS.md](CREDITS.md).
+Twenty-five skills for coding agents, in plain `SKILL.md` folders. They come from the working setup behind the mimir orchestrator repository, cleaned of everything specific to that setup; the table says how much each was used there. Some are original. Some are forks of other people's MIT-licensed skills with changes we found useful, and each of those names its upstream author and pins the upstream commit in [`CREDITS.md`](CREDITS.md).
 
 Each skill is a folder under `skills/` with a `SKILL.md` (frontmatter with `name` and `description`, then the method) and, where needed, `references/` files that the skill points to. Copy the folders you want into whatever skills directory your agent reads.
 
@@ -42,7 +42,7 @@ Keep the repository's `LICENSE` and `CREDITS.md` with the copies, as "Installing
 | [deeperreview](skills/deeperreview) | The same review at a larger panel size. | used directly, 18 calls |
 | [deepestreview](skills/deepestreview) | The same review at the largest panel size. | used directly, 9 calls |
 | [improve-loop](skills/improve-loop) | Improves an artifact in rounds until an independent panel puts it at the bar. | used directly, 8 calls |
-| [build-team](skills/build-team) | Runs a build with a PM, an isolated test author, two developers and independent QA. Borrows report fields from pstack and credits it. | used directly, 28 calls |
+| [build-team](skills/build-team) | Runs a build with a PM (project manager), an isolated test author, two developers and independent QA (quality assurance). Borrows report fields from pstack and credits it. | used directly, 28 calls |
 
 Use in the source setup counts direct Skill-tool calls in one Claude Code setup over the 60 days up to 19 November 2026. Counts are for that setup's own copies, which these files were generalised from, and they measure use, not results. Loads by another skill and attachments by an agent were not counted. no-mistakes wraps a separate upstream command-line tool, so a call count for the skill says nothing about that tool; it is not counted. Codex sessions were not counted, because their logs list every installed skill and cannot separate use from availability.
 
@@ -66,7 +66,7 @@ Use in the source setup counts direct Skill-tool calls in one Claude Code setup 
 | [proof-map](skills/proof-map) | A standing document on how to launch, drive and prove an app, plus upkeep. | no direct calls recorded |
 | [explain-how](skills/explain-how) | Read-only walkthroughs of a subsystem and what to know before changing it. | no direct calls recorded |
 | [merge-intent-resolution](skills/merge-intent-resolution) | Resolves a conflict in progress by recovering what each side meant. | used directly, 2 calls |
-| [internal-technical-writing](skills/internal-technical-writing) | Sentence and structure rules for runbooks, READMEs and PR text, with a cold-read test. | no direct calls recorded |
+| [internal-technical-writing](skills/internal-technical-writing) | Sentence and structure rules for runbooks, READMEs (read-me files) and PR (pull request) text, with a cold-read test. | no direct calls recorded |
 
 ### Forks generalised from a private setup
 
