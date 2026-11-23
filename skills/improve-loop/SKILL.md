@@ -30,10 +30,10 @@ Owner overrides win in any phrasing: "up to 20 rounds or until 9/10", "until 11:
 ## Before round 1
 
 1. **Pin the main intent.** Restate what the owner most wants changed as 1 to 3 explicit pass or fail checks (for example "the first sentence states the reader's value" or "no headline over 10 words"). Show them in one short question and get a yes or an edit before round 1. They become part of the bar: every round and the final check run them through a separate checker context, not the panel and not you, and any fail blocks the bar whatever the scores say. A run can score 9/10 and still miss the point; these checks are what stop that.
-2. **Resolve the panel.** Confirm each member's provider, model and effort is reachable through the routes the governing platform policy allows. If a provider or model is missing, report it and stop. Never substitute.
+2. **Resolve the panel.** Confirm each member's provider, model and effort is reachable through the routes the governing platform policy allows. If a member the owner named explicitly is unreachable, report it and stop. Otherwise use what is available: provider diversity is a preference, not a requirement.
 3. **Baseline.** Record the start (commit or file hash) before any change. In UI mode, take browser screenshots of the named pages at the named widths.
 4. **Clean start.** Fix only the known issues the caller names, list them in the report as pre-loop changes, and run the artifact's own checks (tests, build, lint, voice lint).
-5. **References.** When the bar includes references and the owner has not already approved a set, start two researchers in parallel on two different providers (defaults below). Each proposes 3 to 5 references with real user praise (quoted, linked, dated); candidates the caller named go through the same check. Each reference must be named, fetchable and comparable. Merge both lists for the owner, who approves the set before round 1. No approval, no round 1. Shoot each approved reference at the same widths as the baseline.
+5. **References.** When the bar includes references and the owner has not already approved a set, start two researchers in parallel, on two different providers when two are available, otherwise in two fresh contexts on one provider (defaults below). Each proposes 3 to 5 references with real user praise (quoted, linked, dated); candidates the caller named go through the same check. Each reference must be named, fetchable and comparable. Merge both lists for the owner, who approves the set before round 1. No approval, no round 1. Shoot each approved reference at the same widths as the baseline.
 6. **Held-out parts.** When sampling (a big target), set aside 2 to 4 parts (UI: pages) before round 1, covering different kinds of content where possible. They are never sampled or shown to the panel during rounds and are used only in the final blind pick (see Stop). Record the list in the report.
 7. **Run folder.** Create `improve-loop-<date>-<slug>/` in the owner's docs and start the report there.
 
@@ -75,7 +75,8 @@ Write `report.md` in the run folder with frontmatter (`date`, `title`, `status: 
 - a score table, reviewer by round (`no score` where a member gave none; never invent one);
 - the ledger with one-line reasons for every decline and dispute;
 - what changed, with before and after (diff size, key screenshots side by side in UI mode);
-- the stop reason, references used, and any missing provider or model.
+- the stop reason, references used, and any missing provider or model;
+- whether the panel was a `single-provider panel`.
 
 Keep screenshots in `shots/` inside the folder. Commit, push and deploy follow the project's own rules; the loop does none of them by default.
 
@@ -85,7 +86,7 @@ The caller can add fixed rules that hold for every fix and every round. They go 
 
 ## Default panel
 
-This section is configuration, not core behavior. Default members: two independent reviewers from different model providers, each at high reasoning effort, dispatched only through the routes your platform policy allows. Default reference researchers: one per provider, whatever the panel. Start each member as a new review task per round with a read-only role; never reuse an earlier round's task. UI screenshots use a browser automation tool such as Playwright.
+This section is configuration, not core behavior. Default members: two independent reviewers in fresh read-only contexts, each at high reasoning effort, from different model providers when two are available. With one provider, both members run on it, and the report records `single-provider panel` and says that same-provider reviewers can share blind spots. Default reference researchers: two, on two different providers when two are available, otherwise in two fresh contexts on one provider. Start each member as a new review task per round with a read-only role; never reuse an earlier round's task. UI screenshots use a browser automation tool such as Playwright.
 
 On engineering targets (code, plan, spec, platform) or when the owner asks for it, add a third scored member with a principal-engineer stance: it must meet the same bar.
 
