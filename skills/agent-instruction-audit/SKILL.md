@@ -24,7 +24,7 @@ The package never dispatches anything, never picks a model or provider, and neve
 
 ## Required capabilities
 
-- `filesystem` to read the instruction files under audit, the repo's own check commands and CI workflow files, and the files in this package. Nothing is written.
+- `filesystem` to read the instruction files under audit, the repo's own check commands and CI (continuous integration) workflow files, and the files in this package. Nothing is written.
 - `git-read` to read history, reverts, blame and diffs when looking for repeated mistakes and for the past mistake a proposed check is shown against. A git step that changes the worktree, the index, refs or remotes is not `git-read` and goes to the orchestrator.
 - `shell` only for read-only search, listing and counting: the size of an instruction file, a search for a string key, a directory listing. For each command, state why it creates, changes and sends nothing. Anything else is a run request.
 - `docs` to read decision records, project authority files and the session-log rollups for the session or period in question. Nothing is written to the docs by this package.
@@ -50,7 +50,7 @@ When instructions conflict, follow the host's own instruction order and permissi
 
 ## Report only
 
-The package writes nothing, including the report. Every audit ends with a persistence request to the orchestrator, which carries the full report text, the destination path (for example `<docs-root>/<date>-instruction-audit-<slug>.md`) and its frontmatter, with `status: open`. The report counts as delivered when the orchestrator confirms the write; until then say "delivery pending", unless the request asked for the report in chat. A report shown in chat is delivered when the request asked for it there. The package builds no hook, lint rule, CI job or standards file, saves no lesson (corrections go through a lesson-saving step) and creates no parallel authority file.
+The package writes nothing, including the report. An audit ends with a persistence request to the orchestrator when the requested destination is a file or a project instruction requires one; the request carries the full report text, the destination path (for example `<docs-root>/<date>-instruction-audit-<slug>.md`) and its frontmatter, with `status: open`. The report counts as delivered when the orchestrator confirms the write; until then say "delivery pending", unless the request asked for the report in chat. A report shown in chat is delivered when the request asked for it there. The package builds no hook, lint rule, CI job or standards file, saves no lesson (corrections go through a lesson-saving step) and creates no parallel authority file.
 
 Three kinds of output leave the package, each labeled:
 

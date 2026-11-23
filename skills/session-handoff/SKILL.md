@@ -30,7 +30,7 @@ If the trigger is ambiguous, ask which conversation thread to hand off. If you a
 
 ### Step 1: Extract the five fields
 
-Use the conversation you can see. Earlier history that was compacted or is not in context is unknown: mark any field that depends on it `unknown`, never guess. Build these fields with these exact names:
+Use the conversation you can see. Earlier history that was compacted or is not in context is unknown: mark any field that depends on it `unknown`, never guess. A list field keeps its type and holds the one item `unknown` (`["unknown"]`), which renders as `- unknown`; `current_state` says `unknown` for the part it cannot see. Build these fields with these exact names:
 
 - `open_decisions`: list of strings, each one a decision the user has not yet made or a question awaiting their answer.
 - `active_files`: list of strings, each one a file path you have read, written or edited this session.
@@ -95,7 +95,7 @@ Print the resume prompt in chat for the user to copy:
 >
 > `"Resume from <path of the note relative to the notes root> and proceed from the pending tasks. If the handoff names an execution plan or other authoritative source, reread it before building any focus or task list; the handoff is a pointer, not the source of truth."`
 
-Keep the prompt free of URLs (web addresses), so clipboard tools do not rewrite the `.md` file name.
+Keep the prompt free of URLs (Uniform Resource Locators), so clipboard tools do not rewrite the `.md` file name.
 
 The "reread the authoritative source" clause exists because a resumed session sees only the pasted prompt and its standing instructions, not the earlier transcript. If a plan drove the session, a task list built from the handoff alone can drop the plan's real criteria. When Step 1 finds that a plan or other source drove the session, name it explicitly in `current_state`.
 

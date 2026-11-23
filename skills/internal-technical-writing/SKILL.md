@@ -10,7 +10,7 @@ A writing method for documents that engineers and operators read to get somethin
 
 ## Activation
 
-A user or orchestrator naming this skill, by name or slash command, or attaching it as a labeled input, counts as activation. The agent's own choice to load it does not. A one-line pointer in a sub-agent's own instructions describes that attachment and does not activate the method, and `references/upstream-notice.md` is provenance, never an attachment.
+A user or orchestrator naming this skill, by name or slash command, or attaching it as a labeled input, counts as activation. The agent's own choice to load it does not. A standing one-line pointer in a sub-agent's own instructions only says where the method lives and does not activate it by itself; a user or orchestrator who names the skill for the task activates it, even in one line. On a direct invocation, apply the method to the document the request names, and ask for it when none is named. `references/upstream-notice.md` is provenance, never an attachment.
 
 Without activation, ordinary questions are answered normally, without the numbered report.
 

@@ -159,7 +159,7 @@ and a red suite on the shared tree blocks every other session's gate.
    return to dev #1 through the PM.
 8. On every diff the PM runs the assertion-diff check, which rejects any change
    to the frozen suite outside the driver, and the criterion-tag check, which
-   requires every criterion ID (identifier) to be tagged on at least one test that ran. Tags
+   requires every criterion ID (identifier) to be tagged on at least one test that ran, except a parked criterion, which is exempt. Tags
    and outcomes come from the test run, never from source: delete the manifest
    path first, run the suite with the run-manifest reporter, on the real run
    treat a failing test-runner exit code as a failed gate whatever the manifest
@@ -179,9 +179,10 @@ and a red suite on the shared tree blocks every other session's gate.
 Spec gaps found by the test author park the affected criterion and the build
 continues on the rest. A criterion can also be parked by an owner ruling. Parked
 criteria are listed in the build report; where the project keeps a parked-criteria
-list for its acceptance suites, the PM adds the criterion there so its frozen
-tests are deselected. The frozen test files themselves are never edited to park
-a criterion. The PM batches parked criteria and puts them to the
+list for its acceptance suites, the PM adds the criterion there. A parked
+criterion is exempt from the tag check, and its frozen tests, if the suite
+already has any, are deselected from every gate run, never skipped. The frozen
+test files themselves are never edited to park a criterion. The PM batches parked criteria and puts them to the
 owner through the host's question tool.
 
 Implementer scratch tests are allowed, never requested, never gated, and never
@@ -313,9 +314,10 @@ the trail and do not replace the PM gate. They match the run-close-pack fields.
 ## Pull requests and CI (continuous integration)
 
 When project rules require pull requests, dev #1 leaves the working diff, dev #2
-and QA review through their independent contexts, and the PM alone performs the
+and QA review through their independent contexts, or QA alone on a light-path
+task named in the build log, and the PM alone performs the
 authorized commit, PR (pull request), or merge actions. CI adds evidence but does not replace
-the two independent reviewer contexts.
+the independent reviews the PM gate requires.
 
 ## Provenance
 
