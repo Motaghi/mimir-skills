@@ -122,12 +122,12 @@ needed change through dev #1.
 
 ## Before you start
 
-The spec must carry an Acceptance criteria section and a `stakes` field with the
-value high or low. Check it with the spec readiness check (the contract is in
-`references/acceptance-checks.md`). A spec that fails goes back for sign-off before
-any work starts. Name the stakes in the build log. High stakes get the separate
-test author context and the arbiter. Low stakes get the isolated subagent and no
-arbiter.
+The spec must carry a primary Acceptance criteria section, not only an amendment
+section, and a `stakes` field with the value high or low. Check it with the spec
+readiness check (the contract is in `references/acceptance-checks.md`). A spec
+that fails goes back for sign-off before any work starts. Name the stakes in the
+build log. High stakes get the separate test author context and the arbiter. Low
+stakes get the isolated subagent and no arbiter.
 
 Build on a branch or a worktree. The frozen suite is red until the build is done,
 and a red suite on the shared tree blocks every other session's gate.

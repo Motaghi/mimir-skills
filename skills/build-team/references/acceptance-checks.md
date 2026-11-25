@@ -50,7 +50,7 @@ Input: the path of the spec file.
 
 It passes (exit 0) when all of these hold:
 
-1. The spec has a section whose heading contains `Acceptance criteria` (any heading level). Readiness requires this primary section; criterion recognition (see conventions) also accepts sections whose heading begins with `Amendment`.
+1. The spec has a primary section headed `Acceptance criteria` (any heading level): a heading that contains `Acceptance criteria` and does not begin with `Amendment`. Criterion recognition (see conventions) also accepts sections whose heading begins with `Amendment`, but such a section does not meet this item.
 2. The spec has a `stakes` field, in the frontmatter or as a line `stakes: high` or `stakes: low`, with exactly one of those two values.
 3. At least one criterion is defined (see conventions).
 4. Every criterion has at least one example row: a table row or list item with a Given, a When and a Then.
