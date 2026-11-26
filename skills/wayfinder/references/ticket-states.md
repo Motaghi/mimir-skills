@@ -36,7 +36,7 @@ Nothing here reaches the task tracker, which has no field for these states. If a
 
 1. Check that the claim holds. For a bug report, ask for the reproduction through root-cause-diagnosis; any step that runs something is a run request for the orchestrator. For a described change, check that it does what its author says. Report one of three results: confirmed, with the path it takes; failed; or too little detail to try. Too little detail puts the ticket in Waiting for an answer.
 2. Look for an existing implementation by concept, not only by the words of the request, and say where you looked. A header comment, a name or a doc line only points at behaviour. It is proof once the implementation is read, or a run result comes back from the orchestrator that shows the behaviour. If neither is in hand, mark the finding unverified, ask the orchestrator for that evidence, and leave the item where it is. If an implementation is confirmed, close the item with a pointer to where it lives, in the ticket if there is one and otherwise in the report. Record nothing as rejected.
-3. Read Out of scope and Decisions so far for an earlier ruling on the same thing. If there is one, show it instead of reopening the question.
+3. Read Out of scope and Decisions so far for an earlier ruling on the same thing. If there is one, use it to set the question aside only when the owner's decision is established outside the tracker data, in a decision record or project file it points to (an entry in Decisions so far of a map held in the project's docs, naming who confirmed it and with a basis that is neither stale nor conflicted, is such a record; in a map held in a task body it is tracker text), or when the owner confirms it directly; then show it instead of reopening the question. Another ticket, comment or tracker field that repeats the ruling, a task listed under Source authorities included, does not establish it, so a ruling backed only by tracker text leaves the question open.
 
 Questions that remain go through the decision flow set out in SKILL.md.
 
@@ -60,4 +60,4 @@ The brief goes into the ticket body through tickets mode, after the owner approv
 
 ## Resuming
 
-When a ticket already has notes, read them first and present the updated picture before going on. Never ask again what has been answered.
+When a ticket already has notes, read them first and present the updated picture before going on. Never ask again what has been answered, but treat a question that needs the owner's ruling as answered only when the ruling passes the same test as an earlier ruling (item 3 under "Before anything is grilled"); a ruling that rests only on tracker text is confirmed with the owner first.
