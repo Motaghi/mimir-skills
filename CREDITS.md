@@ -66,7 +66,7 @@ Author: Matt Pocock
 Repository: https://github.com/mattpocock/skills
 Pinned commit: 5beb35b040e3de97e54fa9e386d7e42d15c295c2
 Licence: MIT License, Copyright (c) 2026 Matt Pocock
-Our change: Kept the split between a logic demo and UI variants, and wrote both as build requests with a start gate, service isolation, an evidence-to-return list, a hidden variant switcher and an answer note, so the skill itself writes and runs nothing.
+Our change: Kept the split between a logic demo and UI (user interface) variants, and wrote both as build requests with a start gate, service isolation, an evidence-to-return list, a hidden variant switcher and an answer note, so the skill itself writes and runs nothing.
 
 ### proof-map from create-verification-skill
 Upstream skill: pstack/skills/create-verification-skill
@@ -122,7 +122,7 @@ Author: Lauren Tan
 Repository: https://github.com/cursor/plugins
 Pinned commit: 88d47514b82e7c44f00f2b2a72ff6dd12158038c
 Licence: MIT License, Copyright (c) 2026 Lauren Tan
-Our change: Kept the four kinds of page, the sentence rules and the rule that a stated count must be true at the commit that lands it; rewrote the layers and worked example, dropped the review checklist, and added the activation rule, execution limits, review report form, reader test and PR and commit section. The upstream skill builds on Diataxis, the Google developer documentation style guide, ASD-STE100 and Global English, which our SKILL.md credits.
+Our change: Kept the four kinds of page, the sentence rules and the rule that a stated count must be true at the commit that lands it; rewrote the layers and worked example, dropped the review checklist, and added the activation rule, execution limits, review report form, reader test and PR (pull request) and commit section. The upstream skill builds on Diataxis, the Google developer documentation style guide, ASD-STE100 and Global English, which our SKILL.md credits.
 
 ### internal-technical-writing from pr
 Upstream skill: skills/engineering/pr
@@ -154,7 +154,7 @@ Author: Lauren Tan
 Repository: https://github.com/cursor/plugins
 Pinned commit: 88d47514b82e7c44f00f2b2a72ff6dd12158038c
 Licence: MIT License, Copyright (c) 2026 Lauren Tan
-Our change: Made the audit report-only: it proposes edits, checks and run requests and an orchestrator files and routes them, instead of fixing each class in a commit or keeping a rule table. Kept the fix ladder, the failing-on-a-real-past-mistake proof and the same-command-locally-and-in-CI rule in new wording, and generalised every platform-specific step to a neutral orchestrator.
+Our change: Made the audit report-only: it proposes edits, checks and run requests and an orchestrator files and routes them, instead of fixing each class in a commit or keeping a rule table. Kept the fix ladder, the failing-on-a-real-past-mistake proof and the same-command-locally-and-in-CI (continuous integration) rule in new wording, and generalised every platform-specific step to a neutral orchestrator.
 
 ### agent-instruction-audit from retro
 Upstream skill: skills/engineering/retro

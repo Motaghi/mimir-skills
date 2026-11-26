@@ -42,7 +42,7 @@ Keep the repository's `LICENSE` and `CREDITS.md` with the copies, as "Installing
 | [deeperreview](skills/deeperreview) | The same review at a larger panel size. | used directly, 18 calls |
 | [deepestreview](skills/deepestreview) | The same review at the largest panel size. | used directly, 9 calls |
 | [improve-loop](skills/improve-loop) | Improves an artifact in rounds until an independent panel puts it at the bar. | used directly, 8 calls |
-| [build-team](skills/build-team) | Runs a build with a PM (project manager), an isolated test author, two developers and independent QA (quality assurance). Borrows report fields from pstack and credits it. | used directly, 28 calls |
+| [build-team](skills/build-team) | Runs a build with a PM (project manager), an isolated test author, two developers and independent QA (quality assurance); a task the build log names as mechanical can take the light path, one developer plus QA. Borrows report fields from pstack and credits it. | used directly, 28 calls |
 
 Use in the source setup counts direct Skill-tool calls in one Claude Code setup over the 60 days up to 19 November 2026. Counts are for that setup's own copies, which these files were generalised from, and they measure use, not results. Loads by another skill and attachments by an agent were not counted. no-mistakes wraps a separate upstream command-line tool, so a call count for the skill says nothing about that tool; it is not counted. Codex sessions were not counted, because their logs list every installed skill and cannot separate use from availability.
 
