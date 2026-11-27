@@ -27,7 +27,7 @@ You also own `stub.py` in the same directory. The driver reads the environment v
 
 The stub replaces only calls into the implementation. Checks on the fixture's own state (whether a path exists, what a fixture repository holds, reading files the implementation was meant to write) stay real under the stub, so a test that fails against the stub would also fail against an implementation that does nothing.
 
-Write every check as an assertion. Against the stub, only failures caused by an assertion count; a test that fails there because some other error is raised, or because a framework helper forces a failure, counts as failing for the wrong reason and fails the stub check.
+Write every check as an assertion. Against the stub, only failures caused by an assertion count; a test that fails there because some other error is raised, because its setup or teardown fails, or because a framework helper forces a failure, counts as failing for the wrong reason and fails the stub check.
 
 ## Rule 4. Tagging
 

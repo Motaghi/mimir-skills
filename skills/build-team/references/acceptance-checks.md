@@ -35,7 +35,7 @@ Output, one JSON object:
 
 - `name`: the test name exactly as the runner's own report writes it.
 - `tags`: the criterion IDs (identifiers) the test carries. In Python with pytest, a marker such as `@pytest.mark.ac("AC-03")` with one or more IDs. In any other language, the literal text `[AC-03]` in the test title, which the reporter extracts. Two forms only.
-- `outcome`: one of `passed`, `failed`, `skipped`, `error`. `error` means the test body never started (setup failure, collection failure). The reporter writes a setup or collection failure as `error`, never as `failed`; `failed` is only for a failure inside the test body.
+- `outcome`: one of `passed`, `failed`, `skipped`, `error`. `error` means the test's setup, collection or teardown failed: the test body never started (setup failure, collection failure), or a fixture teardown failed after the body ran. The reporter writes such a test as `error` whatever its body did, never as `passed` or `failed`; `failed` is only for a failure inside the test body when setup and teardown succeeded.
 - `failure_kind`: for a failed test, `assertion` when the failure came from an assertion inside the test body, and `other` for any other failure inside the body (an exception raised by the code under test, a helper that forces a failure). `null` for tests that did not fail, `error` included.
 - `complete`: true only when the runner reached the end of the whole selection. Run the test command directly, with no stop-at-first-failure option, or this will be false.
 - `runner_exit`: the test runner's own process exit code. In a real run, a non-zero runner exit is a failed gate whatever the manifest says, because a crash can leave a tidy-looking manifest. In a stub run, a non-zero runner exit is expected, and the stub-fail check decides from the outcomes.
@@ -68,7 +68,7 @@ It passes (exit 0) when:
 
 1. `complete` is true and `runner_exit` is non-zero (the suite as a whole fails against the stub).
 2. At least one test has outcome `failed` with `failure_kind` equal to `assertion`.
-3. Every test with outcome `failed` has `failure_kind` equal to `assertion`. A test that failed for another reason, or has outcome `error`, does not count as failing for the right reason and is reported.
+3. Every test with outcome `failed` has `failure_kind` equal to `assertion`, and no test has outcome `error`. A test that failed for another reason, or has outcome `error`, does not count as failing for the right reason and is reported. Any `error` outcome fails the check, even when an assertion failure is also present, in another test or in the same test's body before its teardown failed.
 4. No test has outcome `skipped`. A skipped test is reported and cannot be allowed.
 5. Every test with outcome `passed` appears in the allowed-pass file.
 
@@ -94,7 +94,7 @@ Input: the spec, one or more run manifests from the real run being gated, and an
 
 A real gate credits only manifests from the real run. The stub run is checked separately, by the stub-fail check before the freeze, and its manifest never counts as coverage.
 
-It passes when every criterion defined in the spec is either parked, or tagged on at least one test with outcome `passed` or `failed` in some manifest, that is, a test whose body ran. A test with outcome `error` or `skipped` does not cover a criterion. A criterion that is not parked and has no tagged test, or whose only tagged tests were skipped or ended in `error`, is reported. A tag that names an ID the spec does not define is also reported. A parked criterion is exempt from coverage and must have no tagged test in any manifest, so a weaker stand-in test cannot make it look covered. The one exception is a test that also carries a live criterion's tag: it stays selected for that criterion and never counts for the parked one (section 5). Every manifest must have `complete: true`, otherwise the check exits 2. When the run report gives no evidence of which runner ran, the check reports the run as unverifiable (exit 1), never a pass; see section 6.
+It passes when every criterion defined in the spec is either parked, or tagged on at least one test with outcome `passed` or `failed` in some manifest, that is, a test whose body ran with no setup, collection or teardown failure. A test with outcome `error` or `skipped` does not cover a criterion, even when its body ran before a teardown failure. A criterion that is not parked and has no tagged test, or whose only tagged tests were skipped or ended in `error`, is reported. A tag that names an ID the spec does not define is also reported. A parked criterion is exempt from coverage and must have no tagged test in any manifest, so a weaker stand-in test cannot make it look covered. The one exception is a test that also carries a live criterion's tag: it stays selected for that criterion and never counts for the parked one (section 5). Every manifest must have `complete: true`, otherwise the check exits 2. When the run report gives no evidence of which runner ran, the check reports the run as unverifiable (exit 1), never a pass; see section 6.
 
 ## 5. Putting the checks into the loop
 

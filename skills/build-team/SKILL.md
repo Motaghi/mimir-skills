@@ -139,9 +139,10 @@ and a red suite on the shared tree blocks every other session's gate.
 2. PM copies the suite into the repository.
 3. Stub-fail check (see `references/acceptance-checks.md`): the PM runs the suite against the stub and
    requires every test to fail there by an assertion. A failure caused by any
-   other error, or by an error outside the test body such as setup, does not
-   count. A single test may pass against the stub only when its signed example
-   expects exactly the empty result the stub gives; the test author lists each
+   other error, or by an error outside the test body such as setup or
+   teardown, does not count and fails the check. A single test may pass
+   against the stub only when its signed example expects exactly the empty
+   result the stub gives; the test author lists each
    such test with that reason in the suite's frozen allowed-pass file, and the
    PM passes that file to the check. Any other passing test goes back to the
    test author to gain a control drawn from another example of the same
