@@ -1,6 +1,6 @@
 # Credits
 
-Several skills in this repository adapt text from other open-source skill collections, all under the MIT (Massachusetts Institute of Technology) License. Each entry below names the upstream skill, its author, the repository, the exact commit our copy is based on, the upstream copyright line, and what we changed. The full MIT permission text is in each skill's own notice file and in LICENSE.
+Several skills in this repository adapt text from other open-source skill collections, all under the MIT (Massachusetts Institute of Technology) License. Each entry below names the upstream skill, its author, the repository, the exact commit our copy is based on, the upstream copyright line, and what we changed. The full MIT permission text is in each skill's own notice file and in the licence file.
 
 ## Adapted skills
 
@@ -122,7 +122,7 @@ Author: Lauren Tan
 Repository: https://github.com/cursor/plugins
 Pinned commit: 88d47514b82e7c44f00f2b2a72ff6dd12158038c
 Licence: MIT License, Copyright (c) 2026 Lauren Tan
-Our change: Kept the four kinds of page, the sentence rules and the rule that a stated count must be true at the commit that lands it; rewrote the layers and worked example, dropped the review checklist, and added the activation rule, execution limits, review report form, reader test and PR (pull request) and commit section. The upstream skill builds on Diataxis, the Google developer documentation style guide, Simplified Technical English (specification ASD-STE100 of ASD, the Aerospace, Security and Defence Industries Association of Europe) and Global English, which our SKILL.md credits.
+Our change: Kept the four kinds of page, the sentence rules and the rule that a stated count must be true at the commit that lands it; rewrote the layers and worked example, dropped the review checklist, and added the activation rule, execution limits, review report form, reader test and PR (pull request) and commit section. The upstream skill builds on Diataxis, the Google developer documentation style guide, the Simplified Technical English specification and Global English, which our `SKILL.md` credits.
 
 ### internal-technical-writing from pr
 Upstream skill: skills/engineering/pr
@@ -280,6 +280,6 @@ Our change: Added two sections, replaced the frontmatter description and marked 
 
 These projects gave us ideas. No text was copied from any of them, so no licence text is reproduced and none of them is a fork. They are credited because the ideas are theirs.
 
-- Trail of Bits, `trailofbits/skills`, plugin `property-based-testing` (Creative Commons Attribution-ShareAlike 4.0, CC BY-SA 4.0). The idea that a rule over a whole range of inputs is better stated once as a property than as a few chosen examples. It informed the property-test check in the `engineering-principles` cheap-local-test file. We read the plugin at commit 5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0 and wrote our wording from scratch.
-- Trail of Bits, `trailofbits/skills`, plugin `variant-analysis` (CC BY-SA 4.0). The idea of searching for the same mistake elsewhere once one instance is found. It informed the review rule in `root-cause-diagnosis`. Same commit, wording written from scratch.
+- Trail of Bits, `trailofbits/skills`, plugin `property-based-testing` (under the Creative Commons Attribution-ShareAlike 4.0 licence). The idea that a rule over a whole range of inputs is better stated once as a property than as a few chosen examples. It informed the property-test check in the `engineering-principles` cheap-local-test file. We read the plugin at commit 5c99c03fb8a9ea568432ecbcba5d86e9f4ac2bf0 and wrote our wording from scratch.
+- Trail of Bits, `trailofbits/skills`, plugin `variant-analysis` (under the Creative Commons Attribution-ShareAlike 4.0 licence). The idea of searching for the same mistake elsewhere once one instance is found. It informed the review rule in `root-cause-diagnosis`. Same commit, wording written from scratch.
 - Anthropic, `anthropics/skills`, skill `doc-coauthoring` (no licence file at the commit we read, dbd4588f9e1033efb41dad4bef2f7947c8993d44). An idea source for the document-writing method in `internal-technical-writing`, recorded in that skill's notice. Wording written from scratch.
