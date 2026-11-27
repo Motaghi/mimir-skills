@@ -1,6 +1,6 @@
 # mimir-skills
 
-Twenty-five skills for coding agents, in plain `SKILL.md` folders. They come from the working setup behind the mimir orchestrator repository, cleaned of everything specific to that setup; the table says how much each was used there. Some are original. Some are forks of other people's MIT-licensed skills with changes we found useful, and each of those names its upstream author and pins the upstream commit in [`CREDITS.md`](CREDITS.md).
+Twenty-five skills for coding agents, in plain `SKILL.md` folders. They come from the working setup behind the mimir orchestrator repository, cleaned of everything specific to that setup; the table says how much each was used there. Some are original. Some are forks of other people's skills, licensed under the MIT (Massachusetts Institute of Technology) License, with changes we found useful, and each of those names its upstream author and pins the upstream commit in [`CREDITS.md`](CREDITS.md).
 
 Each skill is a folder under `skills/` with a `SKILL.md` (frontmatter with `name` and `description`, then the method) and, where needed, `references/` files that the skill points to. Copy the folders you want into whatever skills directory your agent reads.
 
