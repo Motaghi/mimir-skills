@@ -42,6 +42,15 @@ if (cd "$D/other" && "$PY" "$H/classify_changes.py" --session-repo "$D" -- new.t
 [ "$rc" -eq 1 ] || { echo "s5: exit $rc, want 1"; exit 1; }
 check "$(cat "$D/o5")" 'd["tree_status"] == "error" and d["reason"].startswith("session repo is not inside a git repository")' || { echo "s5: wrong error: $(cat "$D/o5")"; exit 1; }
 
+# s6: an inherited GIT_DIR and GIT_WORK_TREE that point at the candidate repository do not make a
+# separate session repository read as the same one
+[ "$(cd "$D/session" && GIT_DIR="$D/other/.git" GIT_WORK_TREE="$D/other" git rev-parse --show-toplevel)" = "$(cd "$D/other" && pwd -P)" ] || { echo "s6: fixture variables do not redirect the session probe"; exit 1; }
+out=$(cd "$D/other" && GIT_DIR="$D/other/.git" GIT_WORK_TREE="$D/other" "$PY" "$H/classify_changes.py" --session-repo "$D/session" -- new.txt)
+check "$out" 'd["tree_status"] == "sibling_confirm" and d["sibling_repo"] is True' || { echo "s6: inherited repository variables hid the sibling: $out"; exit 1; }
+# and an inherited GIT_DIR that selects another repository than the current directory's is an error
+if out=$(cd "$D/session" && GIT_DIR="$D/other/.git" GIT_WORK_TREE="$D/session" "$PY" "$H/classify_changes.py" --session-repo "$D/session" -- base.txt); then rc=0; else rc=$?; fi
+[ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "the environment selects another repository" in d["reason"]' || { echo "s6: a redirected candidate repository not refused (exit $rc): $out"; exit 1; }
+
 # b1: a blocked file wins over everything, a sibling repository included
 echo k > "$D/other/prod.pem"
 out=$(cd "$D/other" && "$PY" "$H/classify_changes.py" --session-repo "$D/session" -- new.txt prod.pem)
@@ -296,6 +305,17 @@ git -C "$D/gone" --literal-pathspecs commit --quiet -m test -- base.txt
 cls "$D/gone" --session-repo "$D/gone" --verify-commit "$dg" -- base.txt
 [ "$rc" -eq 0 ] && check "$out" 'd["commit_check"] == "match"' || { echo "g1: staged deletion commit not matched: $out"; exit 1; }
 
+# x1: a skip-worktree (sparse checkout) candidate is refused by name, whether it is missing from disk,
+# which would otherwise read as a deletion git add refuses, or present with other bytes
+mkrepo "$D/sparse"; printf b > "$D/sparse/b.txt"; commit_paths "$D/sparse" b.txt
+git -C "$D/sparse" update-index --skip-worktree base.txt b.txt
+"$PY" -c 'import os,sys; os.remove(sys.argv[1])' "$D/sparse/base.txt"; printf changed > "$D/sparse/b.txt"
+! (cd "$D/sparse" && git --literal-pathspecs add -- base.txt b.txt) 2>/dev/null || { echo "x1: fixture git add accepted the sparse paths"; exit 1; }
+for cand in base.txt b.txt; do
+  cls "$D/sparse" --session-repo "$D/sparse" -- "$cand"
+  [ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "skip-worktree" in d["reason"] and d["reason"].startswith("'"$cand"':")' || { echo "x1: sparse $cand not refused (exit $rc): $out"; exit 1; }
+done
+
 # n1: where git cannot read a mode from the file system, the commit keeps HEAD's mode, whatever
 # the index holds: an executable under core.fileMode=false and an emulated link, both removed
 # from the index and rewritten, and a mode change staged only in the index
@@ -362,6 +382,10 @@ case " $* " in *" hash-object -w "*)
     fail) exit 1;;
     edit) [ "$last" = --stdin ] || printf 'edited\n' >> "$last";;
     delete) [ "$last" = --stdin ] || rm -f -- "$last";;
+    restore) if [ "$last" != --stdin ]; then
+        cp -p -- "$last" "$SHIM_LOG.keep"; printf 'edited\n' >> "$last"
+        "$REAL_GIT" "$@"; code=$?; cp -p -- "$SHIM_LOG.keep" "$last"; exit $code
+      fi;;
   esac;;
 esac
 exec "$REAL_GIT" "$@"
@@ -384,6 +408,10 @@ shim_cls fail
 # read and the stat's read, and a clean filter that reads the repository, both stop the run
 shim_cls edit
 [ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "changed during the run" in d["reason"]' || { echo "a3: changed second read not refused: $out"; exit 1; }
+# a file changed for the isolated read and restored before the rehash, with no filter set, is named as
+# inconsistent reads with the cause left open, never blamed on a clean filter
+shim_cls restore
+[ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "inconsistent reads" in d["reason"] and "clean filter" not in d["reason"]' || { echo "a3: changed and restored read not named as inconsistent: $out"; exit 1; }
 mkrepo "$D/filt"; printf 'RULE\n' > "$D/filt/rules.txt"; printf 'data.txt filter=rules\n' > "$D/filt/.gitattributes"
 commit_paths "$D/filt" rules.txt .gitattributes
 git -C "$D/filt" config filter.rules.clean 'git show HEAD:rules.txt 2>/dev/null; cat'
@@ -460,6 +488,19 @@ git -C "$D/algo" config --unset diff.algorithm; printf '[diff]\n\talgorithm = pa
 [ "$(GIT_CONFIG_GLOBAL="$D/patience.gitconfig" git -C "$D/algo" diff --numstat -- f.txt | cut -f1,2)" = "$(printf '4\t4')" ] || { echo "a4: fixture global setting does not change the count"; exit 1; }
 if out=$(cd "$D/algo" && GIT_CONFIG_GLOBAL="$D/patience.gitconfig" "$PY" "$H/classify_changes.py" --session-repo "$D/algo" -- f.txt); then rc=0; else rc=$?; fi
 [ "$rc" -eq 0 ] && check "$out" '"f.txt | +1 -1" in d["diff_stat"]' || { echo "a4: a global diff setting changed the count: $out"; exit 1; }
+# nor a system setting, a per-call setting, or a template directory whose config holds the setting
+[ "$(cd "$D/algo" && env -u GIT_CONFIG_NOSYSTEM GIT_CONFIG_SYSTEM="$D/patience.gitconfig" git diff --numstat -- f.txt | cut -f1,2)" = "$(printf '4\t4')" ] || { echo "a4: fixture system setting does not change the count"; exit 1; }
+if out=$(cd "$D/algo" && env -u GIT_CONFIG_NOSYSTEM GIT_CONFIG_SYSTEM="$D/patience.gitconfig" "$PY" "$H/classify_changes.py" --session-repo "$D/algo" -- f.txt); then rc=0; else rc=$?; fi
+[ "$rc" -eq 0 ] && check "$out" '"f.txt | +1 -1" in d["diff_stat"]' || { echo "a4: a system diff setting changed the count: $out"; exit 1; }
+[ "$(GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.algorithm GIT_CONFIG_VALUE_0=patience git -C "$D/algo" diff --numstat -- f.txt | cut -f1,2)" = "$(printf '4\t4')" ] || { echo "a4: fixture per-call setting does not change the count"; exit 1; }
+if out=$(cd "$D/algo" && GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=diff.algorithm GIT_CONFIG_VALUE_0=patience "$PY" "$H/classify_changes.py" --session-repo "$D/algo" -- f.txt); then rc=0; else rc=$?; fi
+[ "$rc" -eq 0 ] && check "$out" '"f.txt | +1 -1" in d["diff_stat"]' || { echo "a4: a per-call diff setting changed the count: $out"; exit 1; }
+mkdir "$D/tpl"; cp "$D/patience.gitconfig" "$D/tpl/config"
+GIT_TEMPLATE_DIR="$D/tpl" git init --quiet "$D/tplrepo"; git -C "$D/tplrepo" config user.email t@example.com; git -C "$D/tplrepo" config user.name t
+printf 'x\nx\nx\nx\nU\n' > "$D/tplrepo/f.txt"; commit_paths "$D/tplrepo" f.txt; printf 'U\nx\nx\nx\nx\n' > "$D/tplrepo/f.txt"
+[ "$(git -C "$D/tplrepo" diff --numstat -- f.txt | cut -f1,2)" = "$(printf '4\t4')" ] || { echo "a4: fixture template does not change an ordinary diff"; exit 1; }
+if out=$(cd "$D/algo" && GIT_TEMPLATE_DIR="$D/tpl" "$PY" "$H/classify_changes.py" --session-repo "$D/algo" -- f.txt); then rc=0; else rc=$?; fi
+[ "$rc" -eq 0 ] && check "$out" '"f.txt | +1 -1" in d["diff_stat"]' || { echo "a4: a template directory's diff setting changed the count: $out"; exit 1; }
 
 # a5: replace refs in the repository never change the stat: with two candidates, a replace ref
 # that maps the first candidate's blob to the second's, and one that maps the HEAD blob of a third
@@ -494,6 +535,21 @@ git -C "$D/v9" update-ref "refs/replace/$pt" "$rt"
 [ "$(git -C "$D/v9" diff-tree --no-commit-id --name-only -r HEAD)" = a.txt ] || { echo "v9: fixture replace ref does not hide the extra path"; exit 1; }
 cls "$D/v9" --session-repo "$D/v9" --verify-commit "$d9" -- a.txt
 [ "$rc" -eq 1 ] && check "$out" 'd["commit_check"] == "mismatch" and d["extra_paths"] == ["extra.txt"]' || { echo "v9: a replaced parent tree hid an extra path: $out"; exit 1; }
+
+# v10: a graft (the legacy info/grafts file) that gives the commit a parent already holding the extra
+# path does not hide it: the commit check reads the parent the commit object records
+mkrepo "$D/v10"; git -C "$D/v10" config advice.graftFileDeprecated false
+printf x > "$D/v10/extra.txt"; commit_paths "$D/v10" extra.txt; gq=$(git -C "$D/v10" rev-parse HEAD)
+git -C "$D/v10" reset --quiet --hard HEAD~1; gp=$(git -C "$D/v10" rev-parse HEAD)
+printf one > "$D/v10/a.txt"; printf x > "$D/v10/extra.txt"
+cls "$D/v10" --session-repo "$D/v10" -- a.txt; d10=$(field "$out" patch_digest)
+commit_paths "$D/v10" a.txt extra.txt
+printf '%s %s\n' "$(git -C "$D/v10" rev-parse HEAD)" "$gq" > "$D/v10/.git/info/grafts"
+# a git that no longer reads info/grafts has nothing to hide, so the case runs only where it does
+if [ "$(git -C "$D/v10" diff-tree --no-commit-id --name-only -r HEAD)" = a.txt ]; then
+  cls "$D/v10" --session-repo "$D/v10" --verify-commit "$d10" -- a.txt
+  [ "$rc" -eq 1 ] && check "$out" 'd["commit_check"] == "mismatch" and d["extra_paths"] == ["extra.txt"] and d["parent"] == "'"$gp"'"' || { echo "v10: a graft hid an extra path or changed the parent: $out"; exit 1; }
+fi
 
 # v8: a committed file-to-directory change at an approved path is a mismatch with the extra path listed
 mkrepo "$D/v8"; printf r > "$D/v8/report"

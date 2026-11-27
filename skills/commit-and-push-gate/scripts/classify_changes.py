@@ -165,20 +165,62 @@ def strip_newline(text: str) -> str:
     return text[:-1] if text.endswith("\n") else text
 
 
-def toplevel_at(directory: str) -> Path | None:
-    """The top-level directory of the repository that holds directory, or None."""
+# Variables that choose a repository, its index or its objects instead of the
+# directory git is run in, and per-call settings, which can move the working tree.
+REPOSITORY_SELECTION_VARIABLES = (
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+)
+
+
+def discovery_environment() -> dict:
+    """The environment without repository-selection variables, so git finds the
+    repository from the directory it is given, as a fresh shell there would."""
+    return {k: v for k, v in os.environ.items()
+            if k not in REPOSITORY_SELECTION_VARIABLES
+            and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
+
+
+def rev_parse_path(directory: str, flag: str, env: dict) -> Path | None:
+    """One path that `git rev-parse` prints for directory, or None."""
     try:
         result = subprocess.run(
-            ["git", "-C", directory, "rev-parse", "--show-toplevel"],
+            ["git", "-C", directory, "rev-parse", flag],
             capture_output=True,
             check=False,
+            env=env,
         )
     except OSError:
         return None
-    top = strip_newline(os.fsdecode(result.stdout))
-    if result.returncode != 0 or not top:
+    path = strip_newline(os.fsdecode(result.stdout))
+    if result.returncode != 0 or not path:
         return None
-    return Path(top).resolve()
+    return Path(path).resolve()
+
+
+def toplevel_at(directory: str) -> Path | None:
+    """The top-level directory of the repository that holds directory, or None.
+
+    The repository is found from directory itself: an inherited GIT_DIR or
+    GIT_WORK_TREE never makes another repository answer for it.
+    """
+    return rev_parse_path(directory, "--show-toplevel", discovery_environment())
+
+
+def require_environment_matches(cwd: str, root: Path) -> None:
+    """The git calls of this run, and the commit after it, use the inherited
+    environment; it must select the same repository as the current directory."""
+    env = dict(os.environ)
+    clean = discovery_environment()
+    if (rev_parse_path(cwd, "--show-toplevel", env) != root
+            or rev_parse_path(cwd, "--absolute-git-dir", env)
+            != rev_parse_path(cwd, "--absolute-git-dir", clean)):
+        raise ClassifyError(
+            "the environment selects another repository than the current directory's "
+            "(GIT_DIR, GIT_WORK_TREE, GIT_COMMON_DIR or a per-call setting), so git would "
+            f"not commit in {root}; unset those variables or run from that repository's root"
+        )
 
 
 def require_root_cwd(root: Path) -> None:
@@ -241,6 +283,24 @@ def index_records(paths: list[str]) -> list[tuple[str, str, int]]:
         mode, _oid, stage = meta.split(" ")
         records.append((path, mode, int(stage)))
     return records
+
+
+def refuse_skip_worktree(candidates: list[str]) -> None:
+    """A candidate git marks skip-worktree, as a sparse checkout does, is refused.
+
+    git add refuses such a path, and git takes its working-tree copy to match the
+    index, so a commit by that path records the index version: never a deletion
+    of a missing file, nor the bytes on disk.
+    """
+    out = run_git(["--literal-pathspecs", "ls-files", "-t", "-z", "--", *candidates])
+    for record in out.split("\x00"):
+        tag, _, path = record.partition(" ")
+        if tag == "S" and path in candidates:
+            raise ClassifyError(
+                f"{path}: git marks it skip-worktree (sparse checkout), so git add refuses it and "
+                "a commit by this path would record the index version, not the file on disk; "
+                "leave it out, or bring it back into the checkout first"
+            )
 
 
 def ancestors(path: str) -> list[str]:
@@ -639,7 +699,14 @@ class StoredContent:
                     f"object directory ({failure}); the file still hashes to that blob in the "
                     f"repository{hint}, so the content is the approved one but no stat can be shown for it"
                 )
-            # The same blob there: a clean filter needs the repository.
+            if not has_clean_filter(path):
+                # No filter to blame: the file may have changed and come back between the reads.
+                return ClassifyError(
+                    f"{path}: inconsistent reads: the diff stat read blob {oid} in its own object "
+                    f"directory, then the file hashed to the approved blob {approved} in the repository; "
+                    "the cause is not known, so this file cannot be classified; run the classifier again"
+                )
+            # The same blob there, and a clean filter is set: it may need the repository.
             return ClassifyError(
                 f"{path}: a clean filter reads the repository, so the diff stat cannot be "
                 "computed apart from the repository and this file cannot be classified"
@@ -663,7 +730,9 @@ class StoredContent:
 
         It has no worktree, attributes or configuration of the repository's, and
         reads no global or system configuration, so no attribute or diff setting
-        there or in the user's configuration can change the count.
+        there or in the user's configuration can change the count. It is made
+        with no template, so a template directory cannot give it configuration
+        or attribute files either.
         """
         if self.diff_env is None:
             env = self._environment()
@@ -672,13 +741,15 @@ class StoredContent:
             clean = {k: v for k, v in os.environ.items()
                      if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
                                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-                                  "XDG_CONFIG_HOME", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
+                                  "XDG_CONFIG_HOME", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT",
+                                  "GIT_TEMPLATE_DIR")
                      and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
             # No global, system or per-call configuration either, so no user setting can
             # change the count.
             clean.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, HOME=self.tmp.name)
             subprocess.run(
-                ["git", "init", "--bare", "-q", f"--object-format={fmt}", git_dir],
+                # An empty --template copies no template files at all.
+                ["git", "init", "--bare", "-q", "--template=", f"--object-format={fmt}", git_dir],
                 capture_output=True, check=True, env=clean, cwd=self.tmp.name,
             )
             self.diff_env = dict(clean, GIT_DIR=git_dir, GIT_ATTR_NOSYSTEM="1",
@@ -835,16 +906,38 @@ def propose_message(samples: list[str], paths: list[str], diff_stat: str) -> str
     return body
 
 
+def commit_object(commit: str) -> tuple[str, list[str]]:
+    """The tree and parents a commit object records, read from the object itself.
+
+    Grafts (the legacy info/grafts file) change the ancestry that rev-list and
+    diff-tree report for a commit, but never the commit object's own lines.
+    """
+    tree = ""
+    parents: list[str] = []
+    for line in run_git(["cat-file", "commit", commit]).split("\n"):
+        if not line:
+            break
+        key, _, value = line.partition(" ")
+        if key == "tree" and not tree:
+            tree = value
+        elif key == "parent":
+            parents.append(value)
+    if not tree:
+        raise ClassifyError(f"commit {commit} names no tree")
+    return tree, parents
+
+
 def verify_commit(options: dict, candidates: list[str], result: dict) -> int:
     """Check that HEAD records exactly the approved candidates and message."""
     head = head_commit()
     if head is None:
         raise ClassifyError("there is no commit to verify: HEAD does not exist")
-    parents = run_git(["rev-list", "--parents", "-n", "1", head]).split()
-    parent = parents[1] if len(parents) > 1 else "none"
-    merge = len(parents) > 2
-    recorded = tree_entries(head, candidates)
-    trees = [recorded] + ([tree_entries(parent, candidates)] if parent != "none" else [])
+    head_tree, parents = commit_object(head)
+    parent = parents[0] if parents else "none"
+    merge = len(parents) > 1
+    parent_tree = commit_object(parent)[0] if parents else None
+    recorded = tree_entries(head_tree, candidates)
+    trees = [recorded] + ([tree_entries(parent_tree, candidates)] if parent_tree else [])
     type_changes = commit_type_changes(candidates, trees)
 
     entries: dict[str, str | None] = {}
@@ -853,9 +946,11 @@ def verify_commit(options: dict, candidates: list[str], result: dict) -> int:
         entries[path] = f"{entry[0]} {entry[1]}" if entry else None
     commit_digest = digest_of(parent, entries)
 
-    changed = run_git(
-        ["diff-tree", "--root", "--no-commit-id", "--no-renames", "--name-only", "-r", "-z", head]
-    )
+    # The recorded first parent's tree against the commit's tree, named explicitly.
+    if parent_tree:
+        changed = run_git(["diff-tree", "-r", "--no-renames", "--name-only", "-z", parent_tree, head_tree])
+    else:
+        changed = run_git(["ls-tree", "-r", "--full-tree", "--name-only", "-z", head_tree])
     extra_paths = [p for p in changed.split("\x00") if p and p not in candidates]
 
     message_match = None
@@ -915,6 +1010,7 @@ def classify(options: dict, result: dict) -> int:
     head = head_commit()
     records = index_records(sorted(set(candidates) | {a for p in candidates for a in ancestors(p)}))
     check_candidates(candidates, root, head, records)
+    refuse_skip_worktree(candidates)
 
     unmerged_all = unmerged_paths(records)
     unmerged = [p for p in candidates if p in unmerged_all]
@@ -1041,6 +1137,7 @@ def main() -> int:
             result["sibling_repo"] = session_repo != root
         if root is None:
             raise ClassifyError(f"not inside a git working tree: {cwd}")
+        require_environment_matches(cwd, root)
         require_root_cwd(root)
         if session_repo is None:
             raise ClassifyError(
