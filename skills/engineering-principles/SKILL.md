@@ -6,7 +6,7 @@ description: >-
 
 # engineering-principles
 
-A reference package of engineering criteria. Each principle is a short file with a rule, the reason for it, numbered checks a reviewer can apply, and an explicit statement of when it does not apply. The package holds criteria only. It does not review a diff, run a build, diagnose a failure or write code.
+A reference package of engineering criteria. Each principle is a short file with a rule, the reason for it, numbered checks a reviewer can apply, and an explicit statement of when it does not apply. The package holds criteria only. It does not give a general code review or a merge verdict, run a build, diagnose a failure or write code.
 
 ## How it is used
 
@@ -61,7 +61,7 @@ When two principles pull in different directions, say so and name the trade-off.
 
 A request in any of the areas below belongs to the owner named for it: name that owner, and give no check result or verdict for that request.
 
-- Reviewing a diff or giving a merge verdict: the project's code-review process owns that, including any multi-pass review it runs. This package only supplies criteria they may apply.
+- General code review of a diff, and merge verdicts: the project's code-review process owns those, including any multi-pass review it runs. This package only supplies criteria they may apply. When this skill is activated, by the user or the orchestrator naming it or attaching it, applying its checks to a diff is in scope: report each check by file and number for that diff, and leave the overall review and the merge verdict to that process.
 - Debugging a failure: root-cause-diagnosis owns that.
 - Test-first workflow and coverage gates: build-team and your test-driven-development workflow own those. The cheap-local-test file only says when a test-first step is worth taking.
 - Simplifying code on request: a simplification tool owns that. The reader-load file is a criterion, not an editor.

@@ -6,7 +6,7 @@ description: >-
 
 # typescript-discipline
 
-A reference package of TypeScript criteria in one merged rule set. The rules say how to design types so that the compiler rules out impossible states, mixed-up values and unhandled cases, and how to treat data that comes from outside. The package holds criteria only. It does not review a diff, run a build, write code or configure tooling.
+A reference package of TypeScript criteria in one merged rule set. The rules say how to design types so that the compiler rules out impossible states, mixed-up values and unhandled cases, and how to treat data that comes from outside. The package holds criteria only. It does not give a general code review or a merge verdict, run a build, write code or configure tooling.
 
 ## How it is used
 
@@ -73,7 +73,7 @@ When two rules pull in different directions, say so and name the trade-off. Do n
 A request in any of the areas below belongs to the owner named for it: name that owner, and give no rule result or verdict for that request.
 
 - React component structure, hooks and accessibility, and Next.js conventions: a React or Next.js guide owns those. This package only covers how the types in such code are designed.
-- Reviewing a diff or giving a merge verdict: the project's code-review process owns that. This package only supplies criteria it may apply.
+- General code review of a diff, and merge verdicts: the project's code-review process owns those. This package only supplies criteria it may apply. When this skill is activated, by the user or the orchestrator naming it or attaching it, applying its rules to a diff is in scope: report each rule by number for that diff, and leave the overall review and the merge verdict to that process.
 - Debugging a failure: root-cause-diagnosis owns that.
 - Test-first workflow and coverage gates: build-team and your test-driven-development workflow own those.
 - Choosing or configuring lint, format, build or compiler tooling. Ask the orchestrator.
