@@ -672,8 +672,10 @@ class StoredContent:
             clean = {k: v for k, v in os.environ.items()
                      if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
                                   "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-                                  "XDG_CONFIG_HOME")}
-            # No global or system configuration either, so no user setting can change the count.
+                                  "XDG_CONFIG_HOME", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
+                     and not k.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))}
+            # No global, system or per-call configuration either, so no user setting can
+            # change the count.
             clean.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, HOME=self.tmp.name)
             subprocess.run(
                 ["git", "init", "--bare", "-q", f"--object-format={fmt}", git_dir],
