@@ -415,6 +415,40 @@ printf '#!/bin/sh\nfor a do [ "$a" = diff ] && exit 1; done\nexec %s "$@"\n' "$r
 if out=$(cd "$D/big" && PATH="$D/diffshim:$PATH" "$PY" "$H/classify_changes.py" --session-repo "$D/big" -- code.txt); then rc=0; else rc=$?; fi
 check "$out" '"code.txt | changed, lines not counted: 1000 -> 1000 lines" in d["diff_stat"]' || { echo "a4: uncounted lines not named: $out"; exit 1; }
 
+# a5: replace refs in the repository never change the stat: with two candidates, a replace ref
+# that maps the first candidate's blob to the second's, and one that maps the HEAD blob of a third
+# to other bytes, each line still describes the approved blob and the blob in HEAD
+mkrepo "$D/repl"; printf 'one\n' > "$D/repl/a.txt"; printf 'x\ny\nz\n' > "$D/repl/b.txt"; printf 'changed\n' > "$D/repl/base.txt"
+ga=$(git -C "$D/repl" hash-object -w -- a.txt); gb=$(git -C "$D/repl" hash-object -w -- b.txt)
+gr=$(printf 'r1\nr2\nr3\n' | git -C "$D/repl" hash-object -w --stdin); gh=$(git -C "$D/repl" rev-parse HEAD:base.txt)
+git -C "$D/repl" update-ref "refs/replace/$ga" "$gb"; git -C "$D/repl" update-ref "refs/replace/$gh" "$gr"
+[ "$(git -C "$D/repl" cat-file blob "$ga")" = "$(printf 'x\ny\nz')" ] && [ "$(git -C "$D/repl" cat-file blob "$gh")" = "$(printf 'r1\nr2\nr3')" ] || { echo "a5: fixture replace refs not in effect"; exit 1; }
+cls "$D/repl" --session-repo "$D/repl" -- b.txt a.txt base.txt
+[ "$rc" -eq 0 ] && check "$out" '"b.txt | new file, 3 lines" in d["diff_stat"] and "a.txt | new file, 1 line" in d["diff_stat"] and "base.txt | +1 -1" in d["diff_stat"]' || { echo "a5: a replace ref changed the stat: $out"; exit 1; }
+want=$("$PY" -c 'import hashlib,sys; h,a,b,c=sys.argv[1:]; print(hashlib.sha256((h + "\na.txt\x00100644 " + a + "\nb.txt\x00100644 " + b + "\nbase.txt\x00100644 " + c + "\n").encode()).hexdigest())' "$(git -C "$D/repl" rev-parse HEAD)" "$ga" "$gb" "$(git -C "$D/repl" hash-object -- base.txt)")
+[ "$(field "$out" patch_digest)" = "$want" ] || { echo "a5: the digest does not bind the blobs the stat read: $out"; exit 1; }
+
+# a6: a replace ref on the HEAD tree does not hide a change: the replacement tree already holds the
+# new blob, and the candidate is still a change, counted against the real HEAD blob
+mkrepo "$D/rtree"; printf 'changed\n' > "$D/rtree/base.txt"
+nb=$(git -C "$D/rtree" hash-object -w -- base.txt)
+rt=$(printf '100644 blob %s\tbase.txt\n' "$nb" | git -C "$D/rtree" mktree)
+git -C "$D/rtree" update-ref "refs/replace/$(git -C "$D/rtree" --no-replace-objects rev-parse 'HEAD^{tree}')" "$rt"
+[ "$(git -C "$D/rtree" ls-tree HEAD -- base.txt | cut -f1 | cut -d' ' -f3)" = "$nb" ] || { echo "a6: fixture replace ref not in effect"; exit 1; }
+cls "$D/rtree" --session-repo "$D/rtree" -- base.txt
+[ "$rc" -eq 0 ] && check "$out" 'd["tree_status"] == "safe" and d["changed_candidates"] == ["base.txt"] and "base.txt | +1 -1" in d["diff_stat"]' || { echo "a6: a replaced HEAD tree hid the change: $out"; exit 1; }
+
+# v9: a replace ref on the parent's tree does not hide an extra path from the commit check
+mkrepo "$D/v9"; printf one > "$D/v9/a.txt"; printf x > "$D/v9/extra.txt"
+cls "$D/v9" --session-repo "$D/v9" -- a.txt; d9=$(field "$out" patch_digest)
+commit_paths "$D/v9" a.txt extra.txt
+pt=$(git -C "$D/v9" --no-replace-objects rev-parse 'HEAD~1^{tree}')
+rt=$(printf '100644 blob %s\tbase.txt\n100644 blob %s\textra.txt\n' "$(git -C "$D/v9" rev-parse HEAD:base.txt)" "$(git -C "$D/v9" rev-parse HEAD:extra.txt)" | git -C "$D/v9" mktree)
+git -C "$D/v9" update-ref "refs/replace/$pt" "$rt"
+[ "$(git -C "$D/v9" diff-tree --no-commit-id --name-only -r HEAD)" = a.txt ] || { echo "v9: fixture replace ref does not hide the extra path"; exit 1; }
+cls "$D/v9" --session-repo "$D/v9" --verify-commit "$d9" -- a.txt
+[ "$rc" -eq 1 ] && check "$out" 'd["commit_check"] == "mismatch" and d["extra_paths"] == ["extra.txt"]' || { echo "v9: a replaced parent tree hid an extra path: $out"; exit 1; }
+
 # v8: a committed file-to-directory change at an approved path is a mismatch with the extra path listed
 mkrepo "$D/v8"; printf r > "$D/v8/report"
 cls "$D/v8" --session-repo "$D/v8" -- report; d8=$(field "$out" patch_digest)

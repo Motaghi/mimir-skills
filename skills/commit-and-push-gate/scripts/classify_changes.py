@@ -600,8 +600,11 @@ class StoredContent:
                         "computed apart from the repository and this file cannot be classified"
                     )
                 raise ClassifyError(changed_during_run(path, oid, approved))
+            # Replace refs of the repository stay visible here, so they are turned
+            # off: the bytes read must be the approved blob's own.
             return subprocess.run(
-                ["git", "cat-file", "blob", oid], capture_output=True, check=True, env=env
+                ["git", "--no-replace-objects", "cat-file", "blob", oid],
+                capture_output=True, check=True, env=env,
             ).stdout
         except (subprocess.CalledProcessError, OSError, UnicodeDecodeError) as e:
             raise ClassifyError(
@@ -679,8 +682,10 @@ def diff_stat_of(changed: list[str], before: dict[str, str | None],
             old, new = before[path], after[path]
             old_data = b""
             if old is not None:
+                # Without replace refs, so the bytes are those of the blob id in HEAD.
                 old_data = subprocess.run(
-                    ["git", "cat-file", "blob", old.split(" ")[1]], capture_output=True, check=True
+                    ["git", "--no-replace-objects", "cat-file", "blob", old.split(" ")[1]],
+                    capture_output=True, check=True,
                 ).stdout
             new_data = b""
             if new is not None:
@@ -925,6 +930,9 @@ def classify(options: dict, result: dict) -> int:
 
 
 def main() -> int:
+    # Every git call reads the real objects: a replace ref must not change what
+    # HEAD, its parent, a tree entry or a blob is said to hold.
+    os.environ["GIT_NO_REPLACE_OBJECTS"] = "1"
     try:
         options = parse_args(sys.argv[1:])
     except UsageError as e:
