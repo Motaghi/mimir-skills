@@ -587,30 +587,66 @@ class StoredContent:
     def read(self, path: str, approved: str) -> bytes:
         """The stored bytes of path, only when they are the approved blob."""
         env = self._environment()
+        oid: str | None = None
+        failure = ""
         try:
-            oid = subprocess.run(
-                ["git", "hash-object", "-w", "--", path], capture_output=True, check=True, env=env
-            ).stdout.strip().decode("ascii")
-            if oid != approved:
-                # Hash again where the digest was taken, without writing: the same
-                # blob there means a clean filter needs the repository.
-                if run_git(["hash-object", "--", path]).strip() == approved:
-                    raise ClassifyError(
-                        f"{path}: a clean filter reads the repository, so the diff stat cannot be "
-                        "computed apart from the repository and this file cannot be classified"
-                    )
-                raise ClassifyError(changed_during_run(path, oid, approved))
+            hashed = subprocess.run(
+                ["git", "hash-object", "-w", "--", path], capture_output=True, check=False, env=env
+            )
+            if hashed.returncode == 0:
+                oid = hashed.stdout.strip().decode("ascii")
+            else:
+                failure = (
+                    f"git hash-object exited {hashed.returncode}: "
+                    f"{hashed.stderr.decode('utf-8', 'replace').strip()}"
+                )
+        except (OSError, UnicodeDecodeError) as e:
+            failure = str(e)
+        if oid != approved:
+            raise self._mismatch(path, oid, approved, failure)
+        try:
             # Replace refs of the repository stay visible here, so they are turned
             # off: the bytes read must be the approved blob's own.
             return subprocess.run(
-                ["git", "--no-replace-objects", "cat-file", "blob", oid],
+                ["git", "--no-replace-objects", "cat-file", "blob", approved],
                 capture_output=True, check=True, env=env,
             ).stdout
-        except (subprocess.CalledProcessError, OSError, UnicodeDecodeError) as e:
-            raise ClassifyError(
-                f"{path}: the diff stat could not read the approved blob {approved} "
-                f"in its own object directory ({e}); no stat is shown for content that was not approved"
-            ) from e
+        except (subprocess.CalledProcessError, OSError) as e:
+            raise ClassifyError(could_not_read(path, approved, str(e))) from e
+
+    @staticmethod
+    def _mismatch(path: str, oid: str | None, approved: str, failure: str) -> ClassifyError:
+        """The error that says why the isolated read did not give the approved blob.
+
+        It is returned, never raised here; the caller raises it. The isolated read
+        either failed (oid is None, failure says how) or gave another blob.
+        """
+        if not os.path.lexists(path):
+            return ClassifyError(deleted_during_run(path, approved))
+        # Hash again where the digest was taken, without writing.
+        try:
+            in_repo: str | None = run_git(["hash-object", "--", path]).strip()
+        except ClassifyError:
+            in_repo = None
+            if not os.path.lexists(path):
+                return ClassifyError(deleted_during_run(path, approved))
+        if in_repo == approved:
+            if oid is None:
+                # The content is the approved one; only the isolated read failed.
+                hint = ", and its clean filter may need the repository" if has_clean_filter(path) else ""
+                return ClassifyError(
+                    f"{path}: the diff stat could not read the approved blob {approved} in its own "
+                    f"object directory ({failure}); the file still hashes to that blob in the "
+                    f"repository{hint}, so the content is the approved one but no stat can be shown for it"
+                )
+            # The same blob there: a clean filter needs the repository.
+            return ClassifyError(
+                f"{path}: a clean filter reads the repository, so the diff stat cannot be "
+                "computed apart from the repository and this file cannot be classified"
+            )
+        if oid is not None or in_repo is not None:
+            return ClassifyError(changed_during_run(path, oid or in_repo, approved))
+        return ClassifyError(could_not_read(path, approved, failure))
 
     def store(self, data: bytes) -> str:
         """Write data as a blob, as is, to the private object directory; return its id."""
@@ -625,8 +661,9 @@ class StoredContent:
     def _diff_environment(self) -> dict:
         """A throwaway bare git directory beside the private objects, for the diff.
 
-        It has no worktree, attributes or configuration of the repository's, so
-        no attribute or diff setting there can change the count.
+        It has no worktree, attributes or configuration of the repository's, and
+        reads no global or system configuration, so no attribute or diff setting
+        there or in the user's configuration can change the count.
         """
         if self.diff_env is None:
             env = self._environment()
@@ -634,7 +671,10 @@ class StoredContent:
             fmt = run_git(["rev-parse", "--show-object-format"]).strip() or "sha1"
             clean = {k: v for k, v in os.environ.items()
                      if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
-                                  "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES")}
+                                  "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                                  "XDG_CONFIG_HOME")}
+            # No global or system configuration either, so no user setting can change the count.
+            clean.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, HOME=self.tmp.name)
             subprocess.run(
                 ["git", "init", "--bare", "-q", f"--object-format={fmt}", git_dir],
                 capture_output=True, check=True, env=clean, cwd=self.tmp.name,
@@ -670,6 +710,29 @@ def changed_during_run(path: str, got: str, approved: str) -> str:
     return (
         f"{path}: the file changed during the run (the diff stat read blob {got}, "
         f"not the approved blob {approved}); run the classifier again"
+    )
+
+
+def deleted_during_run(path: str, approved: str) -> str:
+    return (
+        f"{path}: the file was deleted during the run, after the digest read the approved blob "
+        f"{approved}; run the classifier again"
+    )
+
+
+def has_clean_filter(path: str) -> bool:
+    """Whether git's attributes name a filter driver for path; False when that cannot be read."""
+    try:
+        fields = run_git(["check-attr", "-z", "filter", "--", path]).split("\x00")
+    except ClassifyError:
+        return False
+    return len(fields) >= 3 and fields[2] not in ("unspecified", "unset", "set")
+
+
+def could_not_read(path: str, approved: str, detail: str) -> str:
+    return (
+        f"{path}: the diff stat could not read the approved blob {approved} "
+        f"in its own object directory ({detail}); no stat is shown for content that was not approved"
     )
 
 

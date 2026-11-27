@@ -358,7 +358,11 @@ cat > "$D/objshim/git" <<'EOF'
 case " $* " in *" hash-object -w "*)
   printf '%s|%s\n' "${GIT_OBJECT_DIRECTORY:-}" "${GIT_ALTERNATE_OBJECT_DIRECTORIES:-}" >> "$SHIM_LOG"
   for a do last=$a; done
-  case "$SHIM_MODE" in fail) exit 1;; edit) [ "$last" = --stdin ] || printf 'edited\n' >> "$last";; esac;;
+  case "$SHIM_MODE" in
+    fail) exit 1;;
+    edit) [ "$last" = --stdin ] || printf 'edited\n' >> "$last";;
+    delete) [ "$last" = --stdin ] || rm -f -- "$last";;
+  esac;;
 esac
 exec "$REAL_GIT" "$@"
 EOF
@@ -373,7 +377,7 @@ case "$objdir" in "$D/iso"*|"$D/alt"*) echo "a2: the stat wrote under the reposi
 [ ! -e "$objdir" ] && [ -z "$(ls -A "$D/alt")" ] || { echo "a2: object directory left behind or alternate written: $objdir"; exit 1; }
 ! git -C "$D/iso" cat-file -e "$(git -C "$D/iso" hash-object -- a.txt)" 2>/dev/null || { echo "a2: the new blob reached the repository"; exit 1; }
 shim_cls fail
-[ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "could not read the approved blob" in d["reason"]' || { echo "a2: failed read not an error: $out"; exit 1; }
+[ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "could not read the approved blob" in d["reason"] and "clean filter" not in d["reason"]' || { echo "a2: failed read not an error, or a filter named where none is set: $out"; exit 1; }
 [ -n "$objdir" ] && [ ! -e "$objdir" ] || { echo "a2: object directory left behind after a failed read: $objdir"; exit 1; }
 
 # a3: the stat never describes other bytes than the digest: a file changed between the digest's
@@ -387,6 +391,17 @@ printf 'd\n' > "$D/filt/data.txt"
 [ "$(git -C "$D/filt" hash-object -- data.txt)" = "$(printf 'RULE\nd\n' | git -C "$D/filt" hash-object --stdin)" ] || { echo "a3: fixture filter does not read the repository"; exit 1; }
 cls "$D/filt" --session-repo "$D/filt" -- data.txt
 [ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "cannot be computed apart from the repository" in d["reason"]' || { echo "a3: repository-aware filter not refused: $out"; exit 1; }
+# when the isolated read fails instead of differing, the cause is still named: a file deleted
+# between the two reads, and a required clean filter that fails apart from the repository
+shim_cls delete
+[ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "deleted during the run" in d["reason"]' || { echo "a3: deletion between reads not named: $out"; exit 1; }
+mkrepo "$D/filt2"; printf 'RULE\n' > "$D/filt2/rules.txt"; printf 'data.txt filter=need\n' > "$D/filt2/.gitattributes"
+commit_paths "$D/filt2" rules.txt .gitattributes
+git -C "$D/filt2" config filter.need.clean 'git cat-file -e HEAD:rules.txt && cat'; git -C "$D/filt2" config filter.need.required true
+printf 'd\n' > "$D/filt2/data.txt"
+[ "$(git -C "$D/filt2" hash-object -- data.txt)" = "$(printf 'd\n' | git -C "$D/filt2" hash-object --stdin)" ] || { echo "a3: fixture filter does not pass in the repository"; exit 1; }
+cls "$D/filt2" --session-repo "$D/filt2" -- data.txt
+[ "$rc" -eq 1 ] && check "$out" 'd["tree_status"] == "error" and "could not read the approved blob" in d["reason"] and "its clean filter may need the repository" in d["reason"] and "deleted" not in d["reason"] and "not approved" not in d["reason"]' || { echo "a3: filter failing apart from the repository not named: $out"; exit 1; }
 
 # a4: lines are counted by git's diff: a one-line edit in a large file, two edits around a large
 # run of equal lines, and two distant edits in a file with repeated blank lines; a diff that
@@ -414,6 +429,37 @@ mkdir "$D/diffshim"
 printf '#!/bin/sh\nfor a do [ "$a" = diff ] && exit 1; done\nexec %s "$@"\n' "$real_git" > "$D/diffshim/git"; chmod +x "$D/diffshim/git"
 if out=$(cd "$D/big" && PATH="$D/diffshim:$PATH" "$PY" "$H/classify_changes.py" --session-repo "$D/big" -- code.txt); then rc=0; else rc=$?; fi
 check "$out" '"code.txt | changed, lines not counted: 1000 -> 1000 lines" in d["diff_stat"]' || { echo "a4: uncounted lines not named: $out"; exit 1; }
+# a diff that runs past the time limit is stopped there, and the lines are named as not counted
+mkdir "$D/slowdiff"
+printf '#!/bin/sh\nfor a do [ "$a" = diff ] && exec sleep 120; done\nexec %s "$@"\n' "$real_git" > "$D/slowdiff/git"; chmod +x "$D/slowdiff/git"
+t0=$(date +%s)
+if out=$(cd "$D/big" && PATH="$D/slowdiff:$PATH" "$PY" "$H/classify_changes.py" --session-repo "$D/big" -- code.txt); then rc=0; else rc=$?; fi
+t1=$(date +%s)
+[ "$rc" -eq 0 ] && check "$out" '"code.txt | changed, lines not counted: 1000 -> 1000 lines" in d["diff_stat"]' || { echo "a4: a diff past the time limit not named: $out"; exit 1; }
+[ $((t1 - t0)) -ge 10 ] && [ $((t1 - t0)) -lt 40 ] || { echo "a4: the diff was not stopped at its time limit ($((t1 - t0)) seconds)"; exit 1; }
+# the diff runs in its own bare git directory, removed afterwards, so a repository setting that
+# would change the count is never read
+mkrepo "$D/algo"; printf 'x\nx\nx\nx\nU\n' > "$D/algo/f.txt"; commit_paths "$D/algo" f.txt
+git -C "$D/algo" config diff.algorithm patience; printf 'U\nx\nx\nx\nx\n' > "$D/algo/f.txt"
+[ "$(git -C "$D/algo" diff --numstat -- f.txt | cut -f1,2)" = "$(printf '4\t4')" ] || { echo "a4: fixture setting does not change the count"; exit 1; }
+mkdir "$D/gdshim"
+cat > "$D/gdshim/git" <<'EOF'
+#!/bin/sh
+for a do if [ "$a" = diff ]; then printf '%s|%s\n' "${GIT_DIR:-}" "$("$REAL_GIT" rev-parse --is-bare-repository)" >> "$SHIM_LOG"; fi; done
+exec "$REAL_GIT" "$@"
+EOF
+chmod +x "$D/gdshim/git"; : > "$D/gd.log"
+if out=$(cd "$D/algo" && PATH="$D/gdshim:$PATH" REAL_GIT="$real_git" SHIM_LOG="$D/gd.log" "$PY" "$H/classify_changes.py" --session-repo "$D/algo" -- f.txt); then rc=0; else rc=$?; fi
+[ "$rc" -eq 0 ] && check "$out" '"f.txt | +1 -1" in d["diff_stat"]' || { echo "a4: a repository diff setting changed the count: $out"; exit 1; }
+gd=$(cut -d'|' -f1 "$D/gd.log")
+[ "$(wc -l < "$D/gd.log" | tr -d ' ')" = 1 ] && [ "$(cut -d'|' -f2 "$D/gd.log")" = true ] || { echo "a4: the diff did not run in a bare git directory: $(cat "$D/gd.log")"; exit 1; }
+case "$gd" in ""|"$D/algo"*) echo "a4: the diff ran in the repository: $gd"; exit 1;; esac
+[ ! -e "$gd" ] || { echo "a4: the diff's git directory was left behind: $gd"; exit 1; }
+# nor does a global setting reach it: this run replaces the suite's empty global configuration
+git -C "$D/algo" config --unset diff.algorithm; printf '[diff]\n\talgorithm = patience\n' > "$D/patience.gitconfig"
+[ "$(GIT_CONFIG_GLOBAL="$D/patience.gitconfig" git -C "$D/algo" diff --numstat -- f.txt | cut -f1,2)" = "$(printf '4\t4')" ] || { echo "a4: fixture global setting does not change the count"; exit 1; }
+if out=$(cd "$D/algo" && GIT_CONFIG_GLOBAL="$D/patience.gitconfig" "$PY" "$H/classify_changes.py" --session-repo "$D/algo" -- f.txt); then rc=0; else rc=$?; fi
+[ "$rc" -eq 0 ] && check "$out" '"f.txt | +1 -1" in d["diff_stat"]' || { echo "a4: a global diff setting changed the count: $out"; exit 1; }
 
 # a5: replace refs in the repository never change the stat: with two candidates, a replace ref
 # that maps the first candidate's blob to the second's, and one that maps the HEAD blob of a third
